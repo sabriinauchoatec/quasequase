@@ -1,0 +1,163 @@
+<div id="user-data" style="display:none;"
+     data-user-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+     data-user-name="{{ user.get_full_name|default:user.username|escape }}"
+     data-user-email="{{ user.email|default:''|escape }}"
+     data-user-photo-url="https://ui-avatars.com/api/?name={{ user.get_full_name|default:user.username|urlencode }}&background=7c3aed&color=ffffff&rounded=true&size=128"></div>
+<script>
+  const userData = document.getElementById('user-data')?.dataset || {};
+  let currentUser = null;
+  if (userData.userAuthenticated === 'true') {
+    currentUser = {
+      name: userData.userName || '',
+      email: userData.userEmail || '',
+      photoUrl: userData.userPhotoUrl || ''
+    };
+  }
+
+  function toggleUserMenu() {
+    const dropdown = document.getElementById('user-dropdown');
+    if (!dropdown) return;
+    dropdown.classList.toggle('hidden');
+    renderUserMenu();
+  }
+
+  function closeUserMenu() {
+    const dropdown = document.getElementById('user-dropdown');
+    if (!dropdown) return;
+    dropdown.classList.add('hidden');
+  }
+
+  function renderUserMenu() {
+    const container = document.getElementById('user-menu-content');
+    if (!container) return;
+
+    if (!currentUser) {
+      container.innerHTML = `
+        <div class="p-4">
+          <button onclick="showLoginModal()" class="w-full py-2.5 rounded-lg text-white font-semibold text-sm mb-2" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">
+            <i data-lucide="log-in" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:6px;"></i>
+            Entrar como Aluno
+          </button>
+          <button onclick="showSignupModal()" class="w-full py-2.5 rounded-lg font-semibold text-sm" style="border:1px solid rgba(139,92,246,0.3);color:#c4b5fd;">
+            <i data-lucide="user-plus" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:6px;"></i>
+            Registrar
+          </button>
+        </div>
+      `;
+    } else {
+      const xp = currentUser.xp ? currentUser.xp.toLocaleString() : '—';
+      const level = currentUser.level || 'Aluno';
+      const area = currentUser.area || 'Geral';
+
+      container.innerHTML = `
+        <div class="p-4 border-b border-purple-900/30">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full overflow-hidden bg-purple-600/10">
+              <img src="${currentUser.photoUrl}" alt="Avatar de ${currentUser.name}" class="w-full h-full object-cover" />
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-white">${currentUser.name}</p>
+              <p class="text-xs text-gray-400">${currentUser.email}</p>
+            </div>
+          </div>
+        </div>
+        <div class="p-3 space-y-2 border-b border-purple-900/30">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-400">XP Total</span>
+            <span class="text-white font-semibold">${xp}</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-400">Nível</span>
+            <span class="text-purple-400 font-semibold">${level}</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-400">Área</span>
+            <span class="text-white font-semibold truncate">${area}</span>
+          </div>
+        </div>
+        <div class="p-3 space-y-2">
+          <button onclick="closeUserMenu();showProfile('student')" class="w-full flex items-center gap-2 py-2 px-2 rounded-lg text-xs text-gray-300 hover:bg-purple-900/30" style="transition:all 0.2s;">
+            <i data-lucide="user" style="width:14px;height:14px;color:#a78bfa;"></i>
+            Ver Perfil Completo
+          </button>
+          <button onclick="closeUserMenu();showToast('⚙️ Configurações em breve!');void 0;" class="w-full flex items-center gap-2 py-2 px-2 rounded-lg text-xs text-gray-300 hover:bg-purple-900/30" style="transition:all 0.2s;">
+            <i data-lucide="settings" style="width:14px;height:14px;color:#a78bfa;"></i>
+            Configurações
+          </button>
+          <a href="{% url 'logout' %}" class="w-full inline-flex items-center gap-2 py-2 px-2 rounded-lg text-xs text-red-400 hover:bg-red-900/20" style="transition:all 0.2s;">
+            <i data-lucide="log-out" style="width:14px;height:14px;"></i>
+            Sair
+          </a>
+        </div>
+      `;
+    }
+    try {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+    } catch (err) {
+      console.warn('lucide not available:', err);
+    }
+  }
+
+  function showLoginModal() {
+    window.location.href = "{% url 'login' %}?next=" + encodeURIComponent(window.location.pathname);
+  }
+
+  function showSignupModal() {
+    window.location.href = "{% url 'register' %}";
+  }
+
+  function logout() {
+    closeUserMenu();
+    window.location.href = "{% url 'logout' %}";
+  }
+
+  function showToast(message) {
+    if (typeof toast === 'function') {
+      toast(message);
+      return;
+    }
+    alert(message);
+  }
+
+  function showProfile(type) {
+    if (type === 'student') {
+      window.location.href = "{% url 'student_progress' %}";
+      return;
+    }
+    window.location.href = "{% url 'index' %}";
+  }
+
+  function updateUserButton() {
+    const userBtn = document.getElementById('user-btn');
+    const userBtnText = document.getElementById('user-btn-text');
+    if (!userBtn || !userBtnText) return;
+
+    if (currentUser) {
+      userBtnText.textContent = currentUser.name.split(' ')[0];
+      userBtn.style.background = 'rgba(139,92,246,0.15)';
+      userBtn.style.border = '1px solid rgba(139,92,246,0.3)';
+    } else {
+      userBtnText.textContent = 'Conectar';
+      userBtn.style.background = 'transparent';
+      userBtn.style.border = '1px solid rgba(139,92,246,0.3)';
+    }
+  }
+
+  function initUserMenu() {
+    updateUserButton();
+    renderUserMenu();
+  }
+
+  document.addEventListener('DOMContentLoaded', initUserMenu);
+  initUserMenu();
+
+  document.addEventListener('click', (e) => {
+    const userBtn = document.getElementById('user-btn');
+    const dropdown = document.getElementById('user-dropdown');
+    if (!userBtn?.contains(e.target) && !dropdown?.contains(e.target)) {
+      closeUserMenu();
+    }
+  });
+</script>

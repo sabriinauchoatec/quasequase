@@ -1,0 +1,25 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Banco de dados local (SQLite)
+db.sqlite3
+db.sqlite3-journal
+
+# Ambientes Virtuais
+venv/
+env/
+.env
+ENV/
+
+# Arquivos de mídia e estáticos de produção
+media/
+staticfiles/
+
+# Configurações de IDE (VS Code, PyCharm)
+.vscode/
+.idea/
+
+# Logs
+*.log

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EngAcademy - Professores</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            outfit: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    * { box-sizing: border-box; }
+
+    .app-scroll { height: 100%; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
+
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    @keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px rgba(139,92,246,0.3)} 50%{box-shadow:0 0 40px rgba(139,92,246,0.6)} }
+    @keyframes slide-up { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes slide-right { from{opacity:0;transform:translateX(-40px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes count-up { from{opacity:0;transform:scale(0.5)} to{opacity:1;transform:scale(1)} }
+    @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+    @keyframes rotate-slow { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes bar-fill { from{width:0} to{width:var(--bar-width)} }
+    @keyframes badge-pop { 0%{transform:scale(0) rotate(-15deg)} 60%{transform:scale(1.2) rotate(5deg)} 100%{transform:scale(1) rotate(0deg)} }
+    @keyframes orbit { from{transform:rotate(0deg) translateX(120px) rotate(0deg)} to{transform:rotate(360deg) translateX(120px) rotate(-360deg)} }
+
+    .anim-float { animation: float 4s ease-in-out infinite; }
+    .anim-glow { animation: pulse-glow 3s ease-in-out infinite; }
+    .anim-slide-up { animation: slide-up 0.7s ease-out both; }
+    .anim-slide-right { animation: slide-right 0.6s ease-out both; }
+    .anim-count { animation: count-up 0.5s ease-out both; }
+    .anim-shimmer { background: linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.1) 50%, transparent 100%); background-size: 200% 100%; animation: shimmer 3s linear infinite; }
+    .anim-rotate { animation: rotate-slow 20s linear infinite; }
+    .anim-bar { animation: bar-fill 1.5s ease-out both; }
+    .anim-badge { animation: badge-pop 0.6s ease-out both; }
+    .anim-orbit { animation: orbit 15s linear infinite; }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+    .delay-6 { animation-delay: 0.6s; }
+    .delay-7 { animation-delay: 0.7s; }
+    .delay-8 { animation-delay: 0.8s; }
+
+    .glass-card {
+      background: rgba(20, 10, 35, 0.6);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(139, 92, 246, 0.15);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card:hover {
+      border-color: rgba(139, 92, 246, 0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #a78bfa, #7c3aed, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px;
+      background: linear-gradient(90deg, #7c3aed, #a78bfa);
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    .rank-badge {
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    }
+
+    .progress-track { background: rgba(139, 92, 246, 0.1); border-radius: 999px; overflow: hidden; }
+
+    .tab-active {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: white;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+    }
+
+    .course-icon {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(124, 58, 237, 0.1));
+      border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+
+    .hero-grid {
+      background-image:
+        linear-gradient(rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; pointer-events: none;
+    }
+
+    .lesson-row { transition: all 0.3s ease; }
+    .lesson-row:hover { background: rgba(139, 92, 246, 0.05); padding-left: 8px; }
+
+    .stat-number { font-variant-numeric: tabular-nums; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0412; }
+    ::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a78bfa; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; z-index: 100;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+    .modal-content {
+      background: linear-gradient(135deg, #0f0720, #1a0d2e);
+      border: 1px solid rgba(139,92,246,0.3); border-radius: 16px;
+      max-width: 600px; width: 90%; max-height: 80%; overflow-y: auto; padding: 32px;
+      transform: scale(0.9); transition: transform 0.3s ease;
+    }
+    .modal-overlay.active .modal-content { transform: scale(1); }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white;
+      padding: 12px 20px; border-radius: 10px; font-family: 'Outfit', sans-serif;
+      animation: slide-right 0.4s ease-out; box-shadow: 0 8px 25px rgba(124,58,237,0.4);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full" style="margin:0; background:#0a0412; color:#e8e0f0; font-family:'Outfit',sans-serif;">
+  <div id="toast-container" class="toast-container"></div>
+  <div id="modal-overlay" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+   <div class="modal-content" id="modal-content"></div>
+  </div>
+  <div id="app-wrapper">
+   <!-- LOGIN BANNER -->
+   <div id="login-banner" class="sticky top-0 z-50" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);padding:14px 16px;text-align:center;border-bottom:2px solid #a78bfa;box-shadow:0 4px 12px rgba(124,58,237,0.3);">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+     <div class="flex-1 min-w-0">
+     </div><button onclick="document.getElementById('login-banner').style.display='none'" class="p-1 hover:bg-white/20 rounded transition flex-shrink-0"> <i data-lucide="x" style="width:16px;height:16px;color:white;"></i> </button>
+    </div>
+   </div><!-- ORBS -->
+   <div class="orb" style="width:400px;height:400px;background:#7c3aed;top:-100px;left:-100px;"></div>
+   <div class="orb" style="width:300px;height:300px;background:#a78bfa;bottom:20%;right:-80px;"></div>
+   <div class="orb" style="width:250px;height:250px;background:#6d28d9;top:50%;left:30%;"></div>
+   
+   <!-- NAVBAR -->
+   <nav class="fixed top-0 left-0 w-full z-[100]" style="background: #0a0412; border-bottom: 3px solid rgba(139,92,246,0.15);">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between">
+  
+  <!-- Logo (Fonte aumentada) -->
+  <div class="flex items-center">
+   <span id="nav-brand" class="text-2xl font-bold gradient-text" style="letter-spacing: -0.5px;">EngAcademy</span>
+  </div>
+     <div class="hidden md:flex items-center gap-6">
+      <a href="/" class="nav-link text-sm text-gray-300 hover:text-white transition">Início</a> <a href="/aulas/" class="nav-link text-sm text-gray-300 hover:text-white transition">Aulas em Destaque</a> <a href="/cursos/" class="nav-link text-sm text-gray-300 hover:text-white transition">Todas as Aulas</a> <a href="/ranking/" class="nav-link text-sm text-gray-300 hover:text-white transition">Ranking</a> <a href="/professores/" class="nav-link text-sm text-gray-300 hover:text-white transition">Professores</a> <a href="/calculadora/" class="nav-link text-sm text-gray-300 hover:text-white transition">Calculadora</a> <a href="/cronometro/" class="nav-link text-sm text-gray-300 hover:text-white transition">Cronômetro</a>
+     </div>
+     <div class="flex items-center gap-3">
+      <button id="user-btn" onclick="toggleUserMenu()" class="hidden sm:flex items-center justify-center px-3 py-1.5 rounded-lg text-sm" style="border:1px solid rgba(139,92,246,0.3);color:#c4b5fd;min-width:130px;" onmouseenter="this.style.background='rgba(139,92,246,0.1)'" onmouseleave="this.style.background='transparent'">
+        {% if user.is_authenticated %}
+          <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|default:user.username|urlencode }}&background=7c3aed&color=ffffff&rounded=true&size=64" class="w-8 h-8 rounded-full object-cover mr-2" alt="Avatar de {{ user.get_full_name|default:user.username }}">
+          <span id="user-btn-text">{{ user.get_full_name|default:user.username }}</span>
+        {% else %}
+          <span id="user-btn-text">Conectar</span>
+        {% endif %}
+      </button>
+      <button class="md:hidden p-2" onclick="toggleMobile()" id="mobile-toggle"> <i data-lucide="menu" style="width:20px;height:20px;color:#c4b5fd;"></i> </button>
+     </div><!-- User Dropdown Menu -->
+     <div id="user-dropdown" class="hidden absolute top-16 right-4 rounded-xl shadow-lg z-50" style="background:linear-gradient(135deg,#0f0720,#1a0d2e);border:1px solid rgba(139,92,246,0.3);min-width:280px;">
+      <div id="user-menu-content"></div>
+     <div class="h-20"></div>
+    </div><!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden md:hidden px-4 pb-4">
+     <div class="flex flex-col gap-2 pt-2" style="border-top:1px solid rgba(139,92,246,0.1);">
+      <a href="/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Início</a> <a href="/aulas/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Aulas em Destaque</a> <a href="/cursos/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Todas as Aulas</a> <a href="/ranking/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Ranking</a> <a href="/professores/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Professores</a> <a href="/calculadora/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Calculadora</a> <a href="/cronometro/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Cronômetro</a>
+     </div>
+    </div>
+   </nav>
+
+   <!-- PROFESSORS SECTION -->
+   <section id="professors" class="relative py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+     <div class="text-center mb-12">
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-medium mb-4" style="background:rgba(139,92,246,0.15);color:#c4b5fd;">Corpo Docente</span>
+      <h2 id="professors-title" class="text-3xl sm:text-4xl font-bold text-white mb-3">Nossos <span class="gradient-text">Professores</span></h2>
+      <p class="text-gray-400 max-w-md mx-auto text-sm">Aprenda com profissionais experientes e renomados</p>
+     </div>
+     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="professors-grid">
+      
+      <!-- Prof. Lucas Almeida -->
+      <div class="glass-card rounded-3xl p-6 anim-slide-up delay-1">
+        <div class="flex items-center gap-4 mb-5">
+          <div class="w-16 h-16 rounded-3xl bg-purple-500/15 flex items-center justify-center overflow-hidden">
+            <img src="https://uniguacu.com.br/wp-content/webp-express/webp-images/uploads/2023/03/soft.png.webp" class="w-full h-full object-cover rounded-3xl" alt="Prof. Lucas Almeida">
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-white">Prof. Lucas Almeida</h3>
+            <p class="text-xs uppercase tracking-[0.3em] text-purple-300">Engenharia de Software</p>
+          </div>
+        </div>
+        <p class="text-sm text-gray-400 leading-relaxed mb-5">Especialista em arquitetura de software e desenvolvimento web. Conduz projetos reais com metodologias ágeis.</p>
+        <div class="space-y-2 text-xs text-gray-400">
+          <p>12 anos de mercado</p>
+          <p>Projetos com IA e sistemas embarcados</p>
+        </div>
+      </div>
+
+      <!-- Profa. Mariana Silva -->
+      <div class="glass-card rounded-3xl p-6 anim-slide-up delay-2">
+        <div class="flex items-center gap-4 mb-5">
+          <div class="w-16 h-16 rounded-3xl bg-purple-500/15 flex items-center justify-center overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-cover rounded-3xl" alt="Profa. Mariana Silva">
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-white">Profa. Mariana Silva</h3>
+            <p class="text-xs uppercase tracking-[0.3em] text-purple-300">Engenharia Mecânica</p>
+          </div>
+        </div>
+        <p class="text-sm text-gray-400 leading-relaxed mb-5">Mestre em dinâmica e termodinâmica, com foco em projetos de automação e fabricação industrial.</p>
+        <div class="space-y-2 text-xs text-gray-400">
+          <p>8 anos de ensino</p>
+          <p>Certificada em CAD e CFD</p>
+        </div>
+      </div>
+
+      <!-- Prof. Rafael Costa -->
+      <div class="glass-card rounded-3xl p-6 anim-slide-up delay-3">
+        <div class="flex items-center gap-4 mb-5">
+          <div class="w-16 h-16 rounded-3xl bg-purple-500/15 flex items-center justify-center overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-cover rounded-3xl" alt="Prof. Rafael Costa">
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-white">Prof. Rafael Costa</h3>
+            <p class="text-xs uppercase tracking-[0.3em] text-purple-300">Engenharia Elétrica</p>
+          </div>
+        </div>
+        <p class="text-sm text-gray-400 leading-relaxed mb-5">Doutor em sistemas de potência, especialista em energias renováveis e eletrônica de potência.</p>
+        <div class="space-y-2 text-xs text-gray-400">
+          <p>15 anos de projetos</p>
+          <p>Consultoria em energia solar</p>
+        </div>
+      </div>
+
+      <!-- Profa. Ana Pereira -->
+      <div class="glass-card rounded-3xl p-6 anim-slide-up delay-4">
+        <div class="flex items-center gap-4 mb-5">
+          <div class="w-16 h-16 rounded-3xl bg-purple-500/15 flex items-center justify-center overflow-hidden">
+            <img src="https://img.magnific.com/fotos-gratis/linda-mulher-de-negocios-posando-isolada-sobre-o-branco_268835-1445.jpg?semt=ais_hybrid&w=740&q=80" class="w-full h-full object-cover rounded-3xl" alt="Profa. Ana Pereira">
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-white">Profa. Ana Pereira</h3>
+            <p class="text-xs uppercase tracking-[0.3em] text-purple-300">Engenharia Civil</p>
+          </div>
+        </div>
+        <p class="text-sm text-gray-400 leading-relaxed mb-5">Engenheira civil com experiência em grandes obras de infraestrutura e gerenciamento de canteiros de obras.</p>
+        <div class="space-y-2 text-xs text-gray-400">
+          <p>10 anos em construção</p>
+          <p>Experiência em BIM e projetos estruturais</p>
+        </div>
+      </div>
+
+      <!-- Prof. André Souza -->
+      <div class="glass-card rounded-3xl p-6 anim-slide-up delay-5">
+        <div class="flex items-center gap-4 mb-5">
+          <div class="w-16 h-16 rounded-3xl bg-purple-500/15 flex items-center justify-center overflow-hidden">
+            <img src="https://img.magnific.com/fotos-premium/retrato-de-um-homem-biracial-feliz-sentado-no-sofa-em-casa_13339-342072.jpg?semt=ais_hybrid&w=740&q=80" class="w-full h-full object-cover rounded-3xl" alt="Prof. André Souza">
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-white">Prof. André Souza</h3>
+            <p class="text-xs uppercase tracking-[0.3em] text-purple-300">Engenharia de Materiais</p>
+          </div>
+        </div>
+        <p class="text-sm text-gray-400 leading-relaxed mb-5">Especialista em materiais avançados e processos industriais. Ensina como escolher materiais para projetos de alta performance.</p>
+        <div class="space-y-2 text-xs text-gray-400">
+          <p>9 anos de consultoria</p>
+          <p>Materiais compósitos e nanotecnologia</p>
+        </div>
+      </div>
+
+      <!-- Profa. Beatriz -->
+      <div class="glass-card rounded-3xl p-6 anim-slide-up delay-6">
+        <div class="flex items-center gap-4 mb-5">
+          <div class="w-16 h-16 rounded-3xl bg-purple-500/15 flex items-center justify-center overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1607746882042-944635dfe10e?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-cover rounded-3xl" alt="Profa. Beatriz Kim">
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-white">Profa. Beatriz Fernanda</h3>
+            <p class="text-xs uppercase tracking-[0.3em] text-purple-300">Engenharia de Telecomunicações</p>
+          </div>
+        </div>
+        <p class="text-sm text-gray-400 leading-relaxed mb-5">Especialista em redes 5G e comunicações sem fio. Leva os alunos a criar soluções de conectividade moderna.</p>
+        <div class="space-y-2 text-xs text-gray-400">
+          <p>7 anos de pesquisa</p>
+          <p>Redes móveis e IoT</p>
+        </div>
+      </div>
+
+      <!-- Prof. Vinicius Ramos -->
+      <div class="glass-card rounded-3xl p-6 anim-slide-up delay-7">
+        <div class="flex items-center gap-4 mb-5">
+          <div class="w-16 h-16 rounded-3xl bg-purple-500/15 flex items-center justify-center overflow-hidden">
+            <img src="https://thumbs.dreamstime.com/b/feche-acima-de-um-sorriso-maduro-do-homem-superior-49103847.jpg" class="w-full h-full object-cover rounded-3xl" alt="Prof. Vinicius Ramos">
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-white">Prof. Vinicius Ramos</h3>
+            <p class="text-xs uppercase tracking-[0.3em] text-purple-300">Engenharia Química</p>
+          </div>
+        </div>
+        <p class="text-sm text-gray-400 leading-relaxed mb-5">Especialista em processos industriais, baterias e tratamento químico. Ensina controle de qualidade e fluxo de produção.</p>
+        <div class="space-y-2 text-xs text-gray-400">
+          <p>11 anos de indústria</p>
+          <p>Processos químicos e biotecnologia</p>
+        </div>
+      </div>
+
+      <!-- Profa. Bianca Ferreira -->
+      <div class="glass-card rounded-3xl p-6 anim-slide-up delay-8">
+        <div class="flex items-center gap-4 mb-5">
+          <div class="w-16 h-16 rounded-3xl bg-purple-500/15 flex items-center justify-center overflow-hidden">
+            <img src="https://img.magnific.com/fotos-gratis/mulher-de-negocios-morena-com-cabelos-longos-ondulados-e-olhos-azuis-esta-segurando-um-caderno-nas-maos_197531-343.jpg?semt=ais_hybrid&w=740&q=80" class="w-full h-full object-cover rounded-3xl" alt="Profa. Bianca Ferreira">
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-white">Profa. Bianca Ferreira</h3>
+            <p class="text-xs uppercase tracking-[0.3em] text-purple-300">Engenharia Ambiental</p>
+          </div>
+        </div>
+        <p class="text-sm text-gray-400 leading-relaxed mb-5">Especialista em recursos hídricos e sustentabilidade. Conduz projetos sobre impacto ambiental e tratamento de resíduos.</p>
+        <div class="space-y-2 text-xs text-gray-400">
+          <p>9 anos de pesquisa</p>
+          <p>Sustentabilidade e monitoramento ambiental</p>
+        </div>
+      </div>
+
+     </div>
+    </div>
+   </section>

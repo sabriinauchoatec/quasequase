@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - EngAcademy</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+<body class="min-h-screen bg-[#0a0412] text-white font-sans">
+  <div class="flex min-h-screen items-center justify-center px-4">
+    <div class="max-w-md w-full rounded-3xl border border-purple-700/50 bg-[#120727]/90 p-10 shadow-2xl">
+      <h1 class="text-3xl font-bold mb-4 text-white">Entrar na EngAcademy</h1>
+      <p class="text-sm text-gray-400 mb-8">Faça login para acessar as aulas e começar agora.</p>
+      <form method="post" class="space-y-5">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-sm text-red-200">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+        <input type="hidden" name="next" value="{{ next }}" />
+        <div>
+          <label class="text-xs text-gray-300 uppercase tracking-[0.2em]">Nome de usuário</label>
+          <input name="username" type="text" required class="w-full rounded-2xl border border-purple-700/40 bg-[#0d0620]/90 px-4 py-3 text-white" value="{{ form.username.value|default_if_none:'' }}" />
+          {{ form.username.errors }}
+        </div>
+        <div>
+          <label class="text-xs text-gray-300 uppercase tracking-[0.2em]">Senha</label>
+          <input name="password" type="password" required class="w-full rounded-2xl border border-purple-700/40 bg-[#0d0620]/90 px-4 py-3 text-white" />
+          {{ form.password.errors }}
+        </div>
+        <div class="flex items-center gap-3 text-sm text-gray-300">
+          <input id="remember_me" name="remember_me" type="checkbox" class="h-4 w-4 rounded border-purple-400 bg-[#0d0620]/90 text-purple-500 focus:ring-purple-500" />
+          <label for="remember_me">Manter-me conectado</label>
+        </div>
+        <button type="submit" class="w-full rounded-2xl bg-gradient-to-r from-[#7c3aed] to-[#4f46e5] py-3 text-sm font-semibold text-white">Entrar</button>
+      </form>
+      <p class="text-sm text-gray-400 mt-6">Ainda não tem conta? <a href="{% url 'register' %}" class="text-purple-300 hover:text-purple-100">Registre-se</a></p>
+    </div>
+  </div>
+</body>
+</html>

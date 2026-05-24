@@ -1,0 +1,1638 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EngAcademy</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            outfit: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    * { box-sizing: border-box; }
+
+    .app-scroll { height: 100%; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
+
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    @keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px rgba(139,92,246,0.3)} 50%{box-shadow:0 0 40px rgba(139,92,246,0.6)} }
+    @keyframes slide-up { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes slide-right { from{opacity:0;transform:translateX(-30px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes count-up { from{opacity:0;transform:scale(0.5)} to{opacity:1;transform:scale(1)} }
+    @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+    @keyframes rotate-slow { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes bar-fill { from{width:0} to{width:var(--bar-width)} }
+    @keyframes badge-pop { 0%{transform:scale(0) rotate(-15deg)} 60%{transform:scale(1.2) rotate(5deg)} 100%{transform:scale(1) rotate(0deg)} }
+    @keyframes orbit { from{transform:rotate(0deg) translateX(120px) rotate(0deg)} to{transform:rotate(360deg) translateX(120px) rotate(-360deg)} }
+
+    .anim-float { animation: float 4s ease-in-out infinite; }
+    .anim-glow { animation: pulse-glow 3s ease-in-out infinite; }
+    .anim-slide-up { animation: slide-up 0.7s ease-out both; }
+    .anim-slide-right { animation: slide-right 0.6s ease-out both; }
+    .anim-count { animation: count-up 0.5s ease-out both; }
+    .anim-shimmer { background: linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.1) 50%, transparent 100%); background-size: 200% 100%; animation: shimmer 3s linear infinite; }
+    .anim-rotate { animation: rotate-slow 20s linear infinite; }
+    .anim-bar { animation: bar-fill 1.5s ease-out both; }
+    .anim-badge { animation: badge-pop 0.6s ease-out both; }
+    .anim-orbit { animation: orbit 15s linear infinite; }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+    .delay-6 { animation-delay: 0.6s; }
+    .delay-7 { animation-delay: 0.7s; }
+    .delay-8 { animation-delay: 0.8s; }
+
+    .glass-card {
+      background: rgba(20, 10, 35, 0.6);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(139, 92, 246, 0.15);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card:hover {
+      border-color: rgba(139, 92, 246, 0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #a78bfa, #7c3aed, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px;
+      background: linear-gradient(90deg, #7c3aed, #a78bfa);
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    .rank-badge {
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    }
+
+    .progress-track { background: rgba(139, 92, 246, 0.1); border-radius: 999px; overflow: hidden; }
+
+    .tab-active {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: white;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+    }
+
+    .course-icon {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(124, 58, 237, 0.1));
+      border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+
+    .hero-grid {
+      background-image:
+        linear-gradient(rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; pointer-events: none;
+    }
+
+    .lesson-row { transition: all 0.3s ease; }
+    .lesson-row:hover { background: rgba(139, 92, 246, 0.05); padding-left: 8px; }
+
+    .stat-number { font-variant-numeric: tabular-nums; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0412; }
+    ::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a78bfa; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; z-index: 100;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+    .modal-content {
+      background: linear-gradient(135deg, #0f0720, #1a0d2e);
+      border: 1px solid rgba(139,92,246,0.3); border-radius: 16px;
+      max-width: 600px; width: 90%; max-height: 80%; overflow-y: auto; padding: 32px;
+      transform: scale(0.9); transition: transform 0.3s ease;
+    }
+    .modal-overlay.active .modal-content { transform: scale(1); }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white;
+      padding: 12px 20px; border-radius: 10px; font-family: 'Outfit', sans-serif;
+      animation: slide-right 0.4s ease-out; box-shadow: 0 8px 25px rgba(124,58,237,0.4);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full" style="margin:0; background:#0a0412; color:#e8e0f0; font-family:'Outfit',sans-serif;" data-user-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}" data-user-name="{{ user.get_full_name|default:user.username|escape }}" data-user-email="{{ user.email|default:''|escape }}" data-user-photo-url="https://ui-avatars.com/api/?name={{ user.get_full_name|default:user.username|urlencode }}&background=7c3aed&color=ffffff&rounded=true&size=128">
+  <div id="toast-container" class="toast-container"></div>
+  <div id="modal-overlay" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+   <div class="modal-content" id="modal-content"></div>
+  </div>
+  <div id="app-wrapper">
+   <!-- LOGIN BANNER -->
+   <div id="login-banner" class="sticky top-0 z-50" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);padding:14px 16px;text-align:center;border-bottom:2px solid #a78bfa;box-shadow:0 4px 12px rgba(124,58,237,0.3);">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+     <div class="flex-1 min-w-0">
+     </div><button onclick="document.getElementById('login-banner').style.display='none'" class="p-1 hover:bg-white/20 rounded transition flex-shrink-0"> <i data-lucide="x" style="width:16px;height:16px;color:white;"></i> </button>
+    </div>
+   </div><!-- ORBS -->
+   <div class="orb" style="width:400px;height:400px;background:#7c3aed;top:-100px;left:-100px;"></div>
+   <div class="orb" style="width:300px;height:300px;background:#a78bfa;bottom:20%;right:-80px;"></div>
+   <div class="orb" style="width:250px;height:250px;background:#6d28d9;top:50%;left:30%;"></div>
+   
+   <!-- NAVBAR -->
+   <nav class="fixed top-0 left-0 w-full z-[100]" style="background: #0a0412; border-bottom: 3px solid rgba(139,92,246,0.15);">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between">
+  
+  <!-- Logo (Fonte aumentada) -->
+  <div class="flex items-center">
+   <span id="nav-brand" class="text-2xl font-bold gradient-text" style="letter-spacing: -0.5px;">EngAcademy</span>
+  </div>
+    <div class="hidden md:flex items-center gap-6">
+     <a href="#home" class="nav-link text-sm text-gray-300 hover:text-white transition">Início</a> <a href="/aulas/" class="nav-link text-sm text-gray-300 hover:text-white transition">Aulas em Destaque</a> <a href="/cursos/" class="nav-link text-sm text-gray-300 hover:text-white transition">Todas as Aulas</a> <a href="/ranking/" class="nav-link text-sm text-gray-300 hover:text-white transition">Ranking</a> <a href="/professores/" class="nav-link text-sm text-gray-300 hover:text-white transition">Professores</a> <a href="/calculadora/" class="nav-link text-sm text-gray-300 hover:text-white transition">Calculadora</a> <a href="/cronometro/" class="nav-link text-sm text-gray-300 hover:text-white transition">Cronômetro</a>
+    </div>
+     <div class="flex items-center gap-3">
+      <button id="user-btn" onclick="toggleUserMenu()" class="hidden sm:flex items-center justify-center px-3 py-1.5 rounded-lg text-sm" style="border:1px solid rgba(139,92,246,0.3);color:#c4b5fd;min-width:130px;" onmouseenter="this.style.background='rgba(139,92,246,0.1)'" onmouseleave="this.style.background='transparent'">
+        {% if user.is_authenticated %}
+          <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|default:user.username|urlencode }}&background=7c3aed&color=ffffff&rounded=true&size=64" class="w-8 h-8 rounded-full object-cover mr-2" alt="Avatar de {{ user.get_full_name|default:user.username }}">
+          <span id="user-btn-text">{{ user.get_full_name|default:user.username }}</span>
+        {% else %}
+          <span id="user-btn-text">Conectar</span>
+        {% endif %}
+      </button>
+      <button class="md:hidden p-2" onclick="toggleMobile()" id="mobile-toggle"> <i data-lucide="menu" style="width:20px;height:20px;color:#c4b5fd;"></i> </button>
+     </div><!-- User Dropdown Menu -->
+     <div id="user-dropdown" class="hidden absolute top-16 right-4 rounded-xl shadow-lg z-50" style="background:linear-gradient(135deg,#0f0720,#1a0d2e);border:1px solid rgba(139,92,246,0.3);min-width:280px;">
+      <div id="user-menu-content"></div>
+     <div class="h-20"></div>
+    </div><!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden md:hidden px-4 pb-4">
+    <div class="flex flex-col gap-2 pt-2" style="border-top:1px solid rgba(139,92,246,0.1);">
+     <a href="#home" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Início</a> <a href="/aulas/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Aulas em Destaque</a> <a href="/cursos/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Todas as Aulas</a> <a href="/ranking/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Ranking</a> <a href="/professores/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Professores</a> <a href="/calculadora/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Calculadora</a> <a href="/cronometro/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Cronômetro</a>
+    </div>
+      </div>
+   </nav><!-- HERO -->
+   <section id="home"
+  class="relative hero-grid"
+  style="
+    background-image: linear-gradient(rgba(10,4,18,0.8), rgba(10,4,18,0.9)),
+    url('https://wordpress-cms-ead-prod-assets.quero.space/uploads/2017/09/engenharia-quimica-ead.jpg');
+    background-size: cover;
+    background-position: center;
+  ">
+   <section id="home" class="relative hero-grid" style="min-height:500px;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 flex flex-col lg:flex-row items-center gap-12 relative z-10">
+     <div class="flex-1 text-center lg:text-left">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium mb-6 anim-slide-up" style="background:rgba(139,92,246,0.15);color:#c4b5fd;border:1px solid rgba(139,92,246,0.2);">
+       <i data-lucide="zap" style="width:12px;height:12px;"></i> Plataforma #1 em Engenharia
+      </div>
+      <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight mb-6 anim-slide-up delay-1">Domine a <span class="gradient-text">Engenharia</span></h1>
+      <p id="hero-subtitle" class="text-base sm:text-lg text-gray-400 mb-8 max-w-lg mx-auto lg:mx-0 anim-slide-up delay-2">A plataforma definitiva para estudantes e professores. Aprenda, ensine e evolua em todas as áreas da engenharia.</p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start anim-slide-up delay-3">
+       {% if user.is_authenticated %}
+       <button id="cta-btn" onclick="document.getElementById('courses').scrollIntoView({behavior:'smooth'})" class="px-6 py-3 rounded-xl text-white font-semibold text-sm anim-glow" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);"> Comece Agora <i data-lucide="arrow-right" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-left:4px;"></i> </button>
+       {% else %}
+       <a id="cta-btn" href="{% url 'login' %}?next={% url 'comece_agora' %}" class="inline-flex items-center justify-center px-6 py-3 rounded-xl text-white font-semibold text-sm anim-glow" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);"> Comece Agora <i data-lucide="arrow-right" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-left:4px;"></i> </a>
+       {% endif %}
+       <div class="flex flex-wrap gap-3 justify-center lg:justify-start">
+         <button onclick="document.getElementById('courses').scrollIntoView({behavior:'smooth'})" class="px-6 py-3 rounded-xl font-semibold text-sm" style="border:1px solid rgba(139,92,246,0.3);color:#c4b5fd;" onmouseenter="this.style.background='rgba(139,92,246,0.1)'" onmouseleave="this.style.background='transparent'"> Explorar Cursos </button>
+       </div>
+      </div>
+     </div><!-- Hero Visual -->
+     <div class="flex-1 flex justify-center relative">
+      <div class="relative w-64 h-64 sm:w-80 sm:h-80">
+       <div class="absolute inset-0 rounded-full anim-rotate" style="border:2px dashed rgba(139,92,246,0.2);"></div>
+       <div class="absolute inset-4 rounded-full" style="border:1px solid rgba(139,92,246,0.1);"></div>
+       <div class="absolute inset-0 flex items-center justify-center">
+        <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl flex items-center justify-center anim-float" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);box-shadow:0 0 60px rgba(124,58,237,0.4);">
+         <i data-lucide="atom" style="width:56px;height:56px;color:white;"></i>
+        </div>
+       </div><!-- Orbiting icons -->
+       <div class="absolute inset-0 flex items-center justify-center">
+        <div class="anim-orbit" style="animation-duration:12s;">
+         <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background:rgba(139,92,246,0.2);border:1px solid rgba(139,92,246,0.3);"><i data-lucide="settings" style="width:18px;height:18px;color:#a78bfa;"></i>
+         </div>
+        </div>
+       </div>
+       <div class="absolute inset-0 flex items-center justify-center">
+        <div class="anim-orbit" style="animation-duration:18s;animation-delay:-6s;">
+         <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background:rgba(139,92,246,0.2);border:1px solid rgba(139,92,246,0.3);"><i data-lucide="code-2" style="width:18px;height:18px;color:#a78bfa;"></i>
+         </div>
+        </div>
+       </div>
+       <div class="absolute inset-0 flex items-center justify-center">
+        <div class="anim-orbit" style="animation-duration:22s;animation-delay:-11s;">
+         <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background:rgba(139,92,246,0.2);border:1px solid rgba(139,92,246,0.3);"><i data-lucide="flame" style="width:18px;height:18px;color:#a78bfa;"></i>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- COURSES SECTION -->
+
+   <!-- NOSSOS DIFERENCIAIS -->
+<section id="features" class="relative py-16 sm:py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="text-center mb-16 anim-slide-up">
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-medium mb-4" style="background:rgba(139,92,246,0.15);color:#c4b5fd;border:1px solid rgba(139,92,246,0.2);">
+        Por que nos escolher?
+      </span>
+      <h2 class="text-3xl sm:text-5xl font-bold text-white mb-4">
+        Nossos <span class="gradient-text">Diferenciais</span>
+      </h2>
+      <p class="text-gray-400 max-w-2xl mx-auto text-base">
+        Elevamos o ensino de engenharia a um novo patamar com tecnologia e metodologia prática.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      
+      <!-- Card 1: Gamificação -->
+      <div class="glass-card rounded-2xl p-8 anim-slide-up delay-1 text-center">
+        <h3 class="text-2xl font-bold text-[#c4b5fd] mb-4">Aprendizado Gamificado</h3>
+        <p class="text-lg text-gray-100 leading-relaxed">
+          Transformamos o estudo em uma jornada. Ganhe XP, suba no ranking e conquiste badges exclusivos enquanto domina conceitos complexos.
+        </p>
+      </div>
+
+      <!-- Card 2: Ferramentas Reais -->
+      <div class="glass-card rounded-2xl p-8 anim-slide-up delay-2 text-center">
+        <h3 class="text-2xl font-bold text-[#c4b5fd] mb-4">Validação de Conhecimento</h3>
+        <p class="text-lg text-gray-100 leading-relaxed">
+          Acesso a simulados integrados para aplicar a teoria na prática sem sair da plataforma.
+        </p>
+      </div>
+
+      <!-- Card 3: Mentoria -->
+      <div class="glass-card rounded-2xl p-8 anim-slide-up delay-3 text-center">
+        <h3 class="text-2xl font-bold text-[#c4b5fd] mb-4">Suporte com Instrutores</h3>
+        <p class="text-lg text-gray-100 leading-relaxed">
+          Conecte-se com milhares de estudantes e professores renomados do mercado para trocar experiências e networking de alto nível.
+        </p>
+      </div>
+     </div>
+    </div>
+   </section>
+
+   <section id="tools" class="relative py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-12 anim-slide-up">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-medium mb-4" style="background:rgba(139,92,246,0.15);color:#c4b5fd;border:1px solid rgba(139,92,246,0.2);">Ferramentas Rápidas</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-3">Acesse a <span class="gradient-text">Calculadora</span> e o <span class="gradient-text">Cronômetro</span></h2>
+        <p class="text-gray-400 max-w-2xl mx-auto text-sm">Utilize ferramentas para otimizar seus estudos e controlar seu tempo com precisão.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <a href="/calculadora/" class="glass-card rounded-3xl p-8 transition-transform hover:-translate-y-1 hover:shadow-xl border border-purple-500/10">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-2xl font-bold text-white">Calculadora</h3>
+              <p class="text-gray-400 mt-3">Realize cálculos rápidos e precisos sem sair da plataforma.</p>
+            </div>
+            <div class="w-14 h-14 rounded-3xl bg-purple-500/15 flex items-center justify-center">
+              <i data-lucide="calculator" class="text-purple-300" style="width:28px;height:28px;"></i>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-2 text-sm font-semibold text-purple-200">Abrir ferramenta <i data-lucide="arrow-right" style="width:14px;height:14px;"></i></span>
+        </a>
+        <a href="/cronometro/" class="glass-card rounded-3xl p-8 transition-transform hover:-translate-y-1 hover:shadow-xl border border-purple-500/10">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-2xl font-bold text-white">Cronômetro</h3>
+              <p class="text-gray-400 mt-3">Controle seus tempos de estudo e intervalos com um cronômetro simples e intuitivo.</p>
+            </div>
+            <div class="w-14 h-14 rounded-3xl bg-purple-500/15 flex items-center justify-center">
+              <i data-lucide="clock" class="text-purple-300" style="width:28px;height:28px;"></i>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-2 text-sm font-semibold text-purple-200">Abrir ferramenta <i data-lucide="arrow-right" style="width:14px;height:14px;"></i></span>
+        </a>
+      </div>
+    </div>
+   </section>
+
+   <section id="vocational-test" class="relative py-16 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+          <div class="text-center mb-12 anim-slide-up">
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-medium mb-4" style="background:rgba(139,92,246,0.15);color:#c4b5fd;border:1px solid rgba(139,92,246,0.2);">
+        Descubra seu futuro
+      </span>
+      <h2 class="text-3xl sm:text-5xl font-bold text-white mb-4">
+        Teste <span class="gradient-text">Vocacional</span>
+      </h2>
+      <p class="text-gray-400 text-base">Descubra qual engenharia combina mais com o seu perfil em apenas 20 perguntas.</p>
+    </div>
+
+    <div class="glass-card rounded-3xl p-8 md:p-12 relative overflow-hidden max-w-4xl mx-auto" id="quiz-container">
+      <div id="quiz-intro" class="text-center">
+        <div class="w-20 h-20 bg-purple-500/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
+          <i data-lucide="compass" class="text-purple-400 w-10 h-10"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-white mb-4">Pronto para começar?</h3>
+        <p class="text-gray-400 mb-8">Analise cada situação e escolha a alternativa que mais se aproxima da sua reação ou interesse natural.</p>
+
+        <div class="flex justify-center mb-6">
+          <button onclick="startVocationalTest()" class="px-8 py-4 rounded-2xl text-white font-bold transition-all hover:scale-105" style="background:linear-gradient(135deg,#d946ef,#6d28d9); box-shadow: 0 10px 20px rgba(217,70,239,0.25);">
+            Iniciar teste vocacional
+          </button>
+        </div>
+
+        <div id="quiz-signup-panel" class="hidden rounded-3xl border border-purple-500/20 bg-white/5 p-6 text-center shadow-2xl">
+          <h4 class="text-xl font-semibold text-white mb-3">Crie sua conta antes do teste</h4>
+          <p class="text-sm text-gray-400 mb-5">Salve seu resultado, acompanhe seu progresso e participe da comunidade EngAcademy.</p>
+          <div class="max-w-md mx-auto">
+            <form onsubmit="handleQuizSignup(event)" class="grid gap-4">
+              <div class="grid gap-4 md:grid-cols-2">
+                <input id="quiz-signup-name" type="text" placeholder="Nome completo" required class="w-full rounded-2xl border border-purple-600/20 bg-[#10041b] px-4 py-3 text-sm text-white outline-none focus:border-purple-400" />
+                <input id="quiz-signup-email" type="email" placeholder="Email" required class="w-full rounded-2xl border border-purple-600/20 bg-[#10041b] px-4 py-3 text-sm text-white outline-none focus:border-purple-400" />
+              </div>
+              <input id="quiz-signup-password" type="password" placeholder="Senha" required class="w-full rounded-2xl border border-purple-600/20 bg-[#10041b] px-4 py-3 text-sm text-white outline-none focus:border-purple-400" />
+              <div class="flex flex-col gap-3 sm:flex-row sm:justify-center">
+                <button type="button" onclick="document.getElementById('quiz-signup-panel').classList.add('hidden')" class="rounded-2xl border border-purple-500/30 px-5 py-3 text-sm font-medium text-purple-200 hover:bg-purple-500/10">Fechar</button>
+                <button type="submit" class="rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-500 px-5 py-3 text-sm font-semibold text-white">Criar conta e iniciar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div id="quiz-content" class="hidden">
+        <div class="flex justify-between items-center mb-8">
+          <span id="question-number" class="text-purple-400 font-mono text-sm">Pergunta 1/20</span>
+          <div class="w-32 h-2 progress-track">
+            <div id="progress-bar" class="h-full bg-purple-500 transition-all duration-300" style="width: 5%"></div>
+          </div>
+        </div>
+        <h3 id="question-text" class="text-xl md:text-2xl font-bold text-white mb-8 leading-tight"></h3>
+        <div id="options-container" class="grid gap-4">
+          </div>
+      </div>
+
+      <div id="quiz-result" class="hidden text-center">
+        <div class="anim-badge mb-6">
+          <div class="w-24 h-24 rank-badge flex items-center justify-center mx-auto">
+            <i data-lucide="award" class="text-white w-12 h-12"></i>
+          </div>
+        </div>
+        <h3 class="text-gray-400 text-lg mb-2">Seu perfil combina com:</h3>
+        <h2 id="result-title" class="text-4xl font-black gradient-text mb-6"></h2>
+        <p id="result-desc" class="text-gray-400 mb-8 leading-relaxed"></p>
+        <button onclick="location.reload()" class="text-sm text-purple-400 hover:underline">Refazer teste</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+const bodyData = document.body.dataset;
+const isUserAuthenticated = bodyData.userAuthenticated === 'true';
+const saveVocationalUrl = "{% url 'save_vocational_result' %}";
+
+const questions = [
+  { q: "O que mais te atrai em um brinquedo ou objeto novo?", options: [
+    { t: "A estrutura e como ele fica de pé", s: "civil" },
+    { t: "As luzes, baterias e circuitos", s: "eletrica" },
+    { t: "As engrenagens e peças móveis", s: "mecanica" },
+    { t: "A programação ou funções inteligentes", s: "computacao" },
+    { t: "O material de que é feito", s: "quimica" }
+  ]},
+  { q: "Qual dessas matérias era sua favorita na escola?", options: [
+    { t: "Geometria e Desenho", s: "civil" },
+    { t: "Física (Eletricidade)", s: "eletrica" },
+    { t: "Física (Mecânica/Termodinâmica)", s: "mecanica" },
+    { t: "Lógica ou Informática", s: "computacao" },
+    { t: "Química e Biologia", s: "quimica" }
+  ]},
+  // ... (Repetir lógica para 20 perguntas)
+  { q: "Se você pudesse resolver um problema do mundo, qual seria?", options: [
+    { t: "Crise de habitação e infraestrutura", s: "civil" },
+    { t: "Matriz energética e sustentabilidade", s: "eletrica" },
+    { t: "Eficiência de transportes e máquinas", s: "mecanica" },
+    { t: "Segurança de dados e automação", s: "computacao" },
+    { t: "Cura de doenças ou novos materiais", s: "quimica" }
+  ]}
+  // Nota: Adicionei 3 de exemplo, o script abaixo funciona com qualquer quantidade.
+];
+
+// Simulando mais perguntas para chegar a 20 rapidamente para o exemplo
+while(questions.length < 20) {
+    questions.push(questions[Math.floor(Math.random()*3)]);
+}
+
+let currentQuestion = 0;
+let scores = { civil: 0, eletrica: 0, mecanica: 0, computacao: 0, quimica: 0 };
+
+function startVocationalTest() {
+  if (!isUserAuthenticated) {
+    window.location.href = "{% url 'login' %}?next=" + encodeURIComponent(window.location.pathname);
+    return;
+  }
+
+  document.getElementById('quiz-intro').classList.add('hidden');
+  document.getElementById('quiz-content').classList.remove('hidden');
+  showQuestion();
+}
+
+async function saveVocationalResult(skill, title, description) {
+  const payload = {
+    result: skill,
+    title,
+    description,
+    scores,
+  };
+
+  try {
+    const response = await fetch(saveVocationalUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken'),
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw new Error('Falha ao salvar resultado.');
+    }
+    const data = await response.json();
+    if (data.saved) {
+      showToast('✅ Resultado vocacional salvo no seu perfil.');
+    }
+  } catch (error) {
+    console.error(error);
+    showToast('⚠️ Não foi possível salvar o resultado agora.');
+  }
+}
+
+function toggleQuizSignup() {
+  const panel = document.getElementById('quiz-signup-panel');
+  if (!panel) return;
+  panel.classList.toggle('hidden');
+}
+
+function handleQuizSignup(e) {
+  e.preventDefault();
+  window.location.href = "{% url 'register' %}";
+}
+
+function showQuestion() {
+  const q = questions[currentQuestion];
+  document.getElementById('question-number').innerText = `Pergunta ${currentQuestion + 1}/${questions.length}`;
+  document.getElementById('question-text').innerText = q.q;
+  document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+  
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = "glass-card p-4 text-left hover:bg-purple-500/10 border border-purple-500/20 rounded-xl transition-all text-sm md:text-base text-gray-300 hover:text-white";
+    btn.innerText = opt.t;
+    btn.onclick = () => nextQuestion(opt.s);
+    container.appendChild(btn);
+  });
+  lucide.createIcons();
+}
+
+function nextQuestion(skill) {
+  scores[skill]++;
+  currentQuestion++;
+  if(currentQuestion < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-content').classList.add('hidden');
+  document.getElementById('quiz-result').classList.remove('hidden');
+  
+  const winner = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+  
+  const resultsData = {
+    civil: { t: "Engenharia Civil", d: "Você gosta de grandes estruturas, planejamento urbano e construção do mundo físico ao seu redor." },
+    eletrica: { t: "Engenharia Elétrica", d: "Sua mente brilha com sistemas de energia, eletrônica e a base da tecnologia moderna." },
+    mecanica: { t: "Engenharia Mecânica", d: "Máquinas, motores e sistemas dinâmicos são sua paixão. Você gosta de entender como as coisas se movem." },
+    computacao: { t: "Engenharia de Computação", d: "O mundo digital é seu playground. Você combina lógica, hardware e software para criar o futuro." },
+    quimica: { t: "Engenharia Química", d: "Você se fascina pela transformação da matéria e pela criação de novos materiais e processos industriais." }
+  };
+
+  document.getElementById('result-title').innerText = resultsData[winner].t;
+  document.getElementById('result-desc').innerText = resultsData[winner].d;
+  lucide.createIcons();
+
+  if (isUserAuthenticated) {
+    saveVocationalResult(winner, resultsData[winner].t, resultsData[winner].d);
+  }
+}
+</script>
+
+    </div>
+  </div>
+</section>
+   <section id="courses" class="relative py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+     <div class="text-center mb-12">
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-medium mb-4" style="background:rgba(139,92,246,0.15);color:#c4b5fd;">Especializações</span>
+      <h2 id="courses-title" class="text-3xl sm:text-4xl font-bold text-white mb-3">Áreas das <span class="gradient-text">Aulas</span></h2>
+      <p class="text-gray-400 max-w-md mx-auto text-sm">Explore conteúdos completos em todas as principais disciplinas de engenharia</p>
+     </div>
+     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="courses-grid">
+      <!-- Attractive static cards for each engineering area -->
+      <a href="/cursos/?area=civil" class="group block transform transition hover:-translate-y-2">
+          <div class="glass-card rounded-3xl p-6 h-full flex flex-col justify-between shadow-md hover:shadow-2xl transition-all hover:scale-105 ring-1 ring-transparent hover:ring-purple-600/20">
+          <div>
+            <div class="flex items-start gap-4 mb-4">
+              <div class="flex-1">
+                <h3 class="font-extrabold text-white text-lg">Engenharia Civil</h3>
+                <p class="text-sm text-purple-200 mt-1">Estruturas e infraestrutura</p>
+                <p class="text-sm text-gray-300 mt-3">Aulas práticas sobre cálculo estrutural, projetos de fundações e gestão de obras — estudos de caso aplicados.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <span class="text-xs text-purple-300 bg-white/5 px-2 py-1 rounded-full">Cálculo</span>
+                  <span class="text-xs text-purple-300 bg-white/5 px-2 py-1 rounded-full">Projetos</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-6">
+            <span class="text-xs text-purple-300">Todos os níveis</span>
+            <button class="inline-flex items-center gap-2 text-xs font-semibold text-white bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-2 rounded-full shadow">Ver cursos</button>
+          </div>
+        </div>
+      </a>
+
+      <a href="/cursos/?area=mecanica" class="group block transform transition hover:-translate-y-2">
+          <div class="glass-card rounded-3xl p-6 h-full flex flex-col justify-between shadow-md hover:shadow-2xl transition-all hover:scale-105 ring-1 ring-transparent hover:ring-pink-500/20" style="background-image: linear-gradient(to bottom, rgba(15, 6, 28, 0.75), rgba(15, 6, 28, 0.95)), url('https://images.unsplash.com/photo-1508962914676-134849a727f0?auto=format&fit=crop&w=600&q=80'); background-size: cover; background-position: center;">
+          <div>
+            <div class="flex items-start gap-4 mb-4">
+              <div class="flex-1">
+                <h3 class="font-extrabold text-white text-lg">Engenharia Mecânica</h3>
+                <p class="text-sm text-purple-200 mt-1">Máquinas, materiais e dinâmica</p>
+                <p class="text-sm text-gray-300 mt-3">Projetos, análise de materiais e simulações práticas para desenvolver soluções reais.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <span class="text-xs text-purple-300 bg-white/5 px-2 py-1 rounded-full">Materiais</span>
+                  <span class="text-xs text-purple-300 bg-white/5 px-2 py-1 rounded-full">Simulação</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-6">
+            <span class="text-xs text-purple-300">Intermediário</span>
+            <button class="inline-flex items-center gap-2 text-xs font-semibold text-white bg-gradient-to-r from-pink-500 to-purple-600 px-4 py-2 rounded-full shadow">Ver cursos</button>
+          </div>
+        </div>
+      </a>
+
+      <a href="/cursos/?area=eletrica" class="group block transform transition hover:-translate-y-2">
+          <div class="glass-card rounded-3xl p-6 h-full flex flex-col justify-between shadow-md hover:shadow-2xl transition-all hover:scale-105 ring-1 ring-transparent hover:ring-yellow-500/20">
+          <div>
+            <div class="flex items-start gap-4 mb-4">
+              <div class="flex-1">
+                <h3 class="font-extrabold text-white text-lg">Engenharia Elétrica</h3>
+                <p class="text-sm text-purple-200 mt-1">Circuitos, eletrônica e potência</p>
+                <p class="text-sm text-gray-300 mt-3">Fundamentos e aplicações em eletrônica, controle e sistemas de energia com casos práticos.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <span class="text-xs text-purple-300 bg-white/5 px-2 py-1 rounded-full">Eletrônica</span>
+                  <span class="text-xs text-purple-300 bg-white/5 px-2 py-1 rounded-full">Controle</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-6">
+            <span class="text-xs text-purple-300">Intermediário → Avançado</span>
+            <button class="inline-flex items-center gap-2 text-xs font-semibold text-white bg-gradient-to-r from-yellow-500 to-orange-500 px-4 py-2 rounded-full shadow">Ver cursos</button>
+          </div>
+        </div>
+      </a>
+
+      <a href="/cursos/?area=computacao" class="group block transform transition hover:-translate-y-2">
+          <div class="glass-card rounded-3xl p-6 h-full flex flex-col justify-between shadow-md hover:shadow-2xl transition-all hover:scale-105 ring-1 ring-transparent hover:ring-indigo-600/20">
+          <div>
+            <div class="flex items-start gap-4 mb-4">
+              <div class="flex-1">
+                <h3 class="font-extrabold text-white text-lg">Engenharia de Computação</h3>
+                <p class="text-sm text-purple-200 mt-1">Sistemas embarcados e software</p>
+                <p class="text-sm text-gray-300 mt-3">Aprenda a projetar sistemas embarcados, otimizar software e integrar soluções completas.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <span class="text-xs text-purple-300 bg-white/5 px-2 py-1 rounded-full">Embarcados</span>
+                  <span class="text-xs text-purple-300 bg-white/5 px-2 py-1 rounded-full">Arquitetura</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-6">
+            <span class="text-xs text-purple-300">Iniciante → Intermediário</span>
+            <button class="inline-flex items-center gap-2 text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-sky-500 px-4 py-2 rounded-full shadow">Ver cursos</button>
+          </div>
+        </div>
+      </a>
+
+      <a href="/cursos/?area=quimica" class="group block transform transition hover:-translate-y-2">
+          <div class="glass-card rounded-3xl p-6 h-full flex flex-col justify-between shadow-md hover:shadow-2xl transition-all hover:scale-105 ring-1 ring-transparent hover:ring-emerald-500/20">
+          <div>
+            <div class="flex items-start gap-4 mb-4">
+              <div class="flex-1">
+                <h3 class="font-extrabold text-white text-lg">Engenharia Química</h3>
+                <p class="text-sm text-purple-200 mt-1">Processos e desenvolvimento de materiais</p>
+                <p class="text-sm text-gray-300 mt-3">Reatores, separações e controle com foco em aplicações industriais e boas práticas de escala.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <span class="text-xs text-purple-300 bg-white/5 px-2 py-1 rounded-full">Reatores</span>
+                  <span class="text-xs text-purple-300 bg-white/5 px-2 py-1 rounded-full">Separações</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-6">
+            <span class="text-xs text-purple-300">Intermediário</span>
+            <button class="inline-flex items-center gap-2 text-xs font-semibold text-white bg-gradient-to-r from-emerald-500 to-green-400 px-4 py-2 rounded-full shadow">Ver cursos</button>
+          </div>
+        </div>
+      </a>
+
+      <a href="/cursos/?area=dados" class="group block transform transition hover:-translate-y-2">
+          <div class="glass-card rounded-3xl p-6 h-full flex flex-col justify-between shadow-md hover:shadow-2xl transition-all hover:scale-105 ring-1 ring-transparent hover:ring-violet-600/20">
+          <div>
+            <div class="flex items-start gap-4 mb-4">
+              <div class="flex-1">
+                <h3 class="font-extrabold text-white text-lg">Dados & IA</h3>
+                <p class="text-sm text-purple-200 mt-1">Machine Learning e engenharia de dados</p>
+                <p class="text-sm text-gray-300 mt-3">Pipelines, modelagem e validação para aplicar IA em problemas de engenharia.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <span class="text-xs text-purple-300 bg-white/5 px-2 py-1 rounded-full">Pipelines</span>
+                  <span class="text-xs text-purple-300 bg-white/5 px-2 py-1 rounded-full">Modelos</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-6">
+            <span class="text-xs text-purple-300">Iniciante → Avançado</span>
+            <button class="inline-flex items-center gap-2 text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-pink-500 px-4 py-2 rounded-full shadow">Ver cursos</button>
+          </div>
+        </div>
+      </a>
+
+    </div>
+     </div>
+    </div>
+   </section><!-- FOOTER -->
+   <footer style="border-top:1px solid rgba(139,92,246,0.1);background:rgba(10,4,18,0.9);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+      <div>
+       <div class="flex items-center gap-2 mb-4">
+        <span id="footer-brand" class="font-bold gradient-text">EngAcademy</span>
+       </div>
+       <p class="text-xs text-gray-500 leading-relaxed">A plataforma mais completa para estudantes e professores de engenharia.</p>
+      </div>
+      <div>
+       <h4 class="text-sm font-semibold text-white mb-3">Plataforma</h4>
+       <ul class="space-y-2 text-xs text-gray-500">
+        <li><a href="/sobre-nos/" class="hover:text-white transition">Sobre Nós</a></li>
+        <li><a href="/trabalhe-conosco/" class="hover:text-white transition">Trabalhe Conosco</a></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="text-sm font-semibold text-white mb-3">Contato</h4>
+       <ul class="space-y-2 text-xs text-gray-500">
+        <li class="flex items-center gap-2"><i data-lucide="mail" style="width:12px;height:12px;color:#7c3aed;"></i> contato@EngAcademy.com</li>
+        <li class="flex items-center gap-2"><i data-lucide="phone" style="width:12px;height:12px;color:#7c3aed;"></i> (92) 9999-0000</li>
+       </ul>
+      </div>
+     </div>
+     <div class="pt-6 text-center text-xs text-gray-600" style="border-top:1px solid rgba(139,92,246,0.08);">
+      © 2026 EngAcademy. Todos os direitos reservados.
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+  // =============== CALCULATOR ===============
+  let calcDisplay = '0';
+  let calcOperand1 = null;
+  let calcOperator = null;
+  let calcNewNumber = true;
+
+  function calcAppend(value) {
+    const display = document.getElementById('calc-display');
+    
+    if (value === '.') {
+      if (calcNewNumber) {
+        calcDisplay = '0.';
+        calcNewNumber = false;
+      } else if (!calcDisplay.includes('.')) {
+        calcDisplay += '.';
+      }
+    } else {
+      if (calcNewNumber) {
+        calcDisplay = String(value);
+        calcNewNumber = false;
+      } else {
+        calcDisplay += String(value);
+      }
+    }
+    
+    display.value = calcDisplay;
+  }
+
+  function calcClear() {
+    calcDisplay = '0';
+    calcOperand1 = null;
+    calcOperator = null;
+    calcNewNumber = true;
+    document.getElementById('calc-display').value = '0';
+  }
+
+  function calcBackspace() {
+    if (calcDisplay.length > 1) {
+      calcDisplay = calcDisplay.slice(0, -1);
+    } else {
+      calcDisplay = '0';
+      calcNewNumber = true;
+    }
+    document.getElementById('calc-display').value = calcDisplay;
+  }
+
+  function calcOperation(op) {
+    const current = parseFloat(calcDisplay);
+    
+    if (calcOperand1 === null) {
+      calcOperand1 = current;
+    } else if (calcOperator) {
+      const result = performCalc(calcOperand1, current, calcOperator);
+      calcOperand1 = result;
+      calcDisplay = String(result);
+    }
+    
+    calcOperator = op;
+    calcNewNumber = true;
+    document.getElementById('calc-display').value = calcDisplay;
+  }
+
+  function performCalc(num1, num2, op) {
+    switch(op) {
+      case '+': return num1 + num2;
+      case '-': return num1 - num2;
+      case '*': return num1 * num2;
+      case '/': return num2 !== 0 ? num1 / num2 : 0;
+      default: return num2;
+    }
+  }
+
+  function calcEquals() {
+    if (calcOperator === null || calcOperand1 === null) return;
+    
+    const current = parseFloat(calcDisplay);
+    const result = performCalc(calcOperand1, current, calcOperator);
+    const rounded = Math.round(result * 100000000) / 100000000;
+    
+    calcDisplay = String(rounded);
+    calcOperand1 = null;
+    calcOperator = null;
+    calcNewNumber = true;
+    
+    document.getElementById('calc-display').value = calcDisplay;
+  }
+
+  // =============== TIMER ===============
+  let timerInterval = null;
+  let timerSeconds = 0;
+  let timerRunning = false;
+
+  function timerStart() {
+    if (timerRunning) return;
+    timerRunning = true;
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      updateTimerDisplay();
+    }, 1000);
+  }
+
+  function timerPause() {
+    timerRunning = false;
+    clearInterval(timerInterval);
+  }
+
+  function timerReset() {
+    timerRunning = false;
+    clearInterval(timerInterval);
+    timerSeconds = 0;
+    updateTimerDisplay();
+  }
+
+  function updateTimerDisplay() {
+    const hours = Math.floor(timerSeconds / 3600);
+    const minutes = Math.floor((timerSeconds % 3600) / 60);
+    const seconds = timerSeconds % 60;
+    const display = document.getElementById('timer-display');
+    display.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
+
+  // =============== NEWS ===============
+  const newsData = [
+    { title: 'Nova Trilha de IA Lançada', category: 'Plataforma', date: 'Hoje', icon: 'sparkles', content: 'Confira a nova trilha completa de Machine Learning e Deep Learning com 25 aulas especializadas.' },
+    { title: 'Desafio 100 Aulas Começou', category: 'Comunidade', date: '2 horas', icon: 'trophy', content: 'Participe do desafio e ganhe 5000 XP extras! Os 10 primeiros a completar ganham 💎 Diamante.' },
+    { title: 'Atualização: Novos Recursos', category: 'Update', date: '1 dia', icon: 'package', content: 'Adicionamos filtros avançados, modo dark melhorado e integração com calendário acadêmico.' },
+    { title: 'Webinar: Eng. Automotiva', category: 'Evento', date: '3 dias', icon: 'video', content: 'Próximo sábado 14h: Especialistas compartilham tendências em veículos elétricos e autônomos.' },
+    { title: 'Ranking Mensal Encerrado', category: 'Ranking', date: '5 dias', icon: 'award', content: 'Parabéns aos vencedores! Novos prêmios e reconhecimentos foram distribuídos.' },
+    { title: 'Certificado Digital Agora', category: 'Inovação', date: '1 semana', icon: 'badge', content: 'Receba certificados digitais verificáveis ao completar cursos. Compartilhe no LinkedIn!' }
+  ];
+
+  function renderNews() {
+    const grid = document.getElementById('news-grid');
+    grid.innerHTML = newsData.map((n, i) => `
+      <div class="glass-card rounded-2xl p-5 cursor-pointer anim-slide-up delay-${i % 3 + 1} hover:scale-105 transition-transform">
+        <div class="flex items-start gap-3 mb-3">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background:rgba(139,92,246,0.2);">
+            <i data-lucide="${n.icon}" style="width:18px;height:18px;color:#a78bfa;"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-medium px-2 py-1 rounded-full" style="background:rgba(139,92,246,0.2);color:#c4b5fd;">${n.category}</span>
+              <span class="text-[10px] text-gray-500">${n.date}</span>
+            </div>
+          </div>
+        </div>
+        <h3 class="font-semibold text-white text-sm mb-2">${n.title}</h3>
+        <p class="text-xs text-gray-400 leading-relaxed">${n.content}</p>
+        <div class="mt-3 flex items-center gap-2 text-xs text-purple-400 font-medium">
+          <i data-lucide="arrow-right" style="width:12px;height:12px;"></i> Leia mais
+        </div>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+
+  // =============== AUTHENTICATION ===============
+  let currentUser = null;
+  if (isUserAuthenticated) {
+    currentUser = {
+      name: bodyData.userName,
+      email: bodyData.userEmail,
+      photoUrl: bodyData.userPhotoUrl
+    };
+  }
+  
+  const mockStudents = [
+    { id: 1, email: 'aluno1@EngAcademy.com', password: '123456', name: 'Ana Rodrigues', area: 'Engenharia de Software', xp: 4720, level: 'Ouro', avatar: '👩‍💻' },
+    { id: 2, email: 'aluno2@EngAcademy.com', password: '123456', name: 'Carlos Silva', area: 'Engenharia Mecânica', xp: 3890, level: 'Prata', avatar: '👨‍🔧' },
+    { id: 3, email: 'aluno3@EngAcademy.com', password: '123456', name: 'Maria Santos', area: 'Engenharia Civil', xp: 5200, level: 'Ouro', avatar: '👩‍🔬' }
+  ];
+
+  function toggleUserMenu() {
+    const dropdown = document.getElementById('user-dropdown');
+    dropdown.classList.toggle('hidden');
+    renderUserMenu();
+  }
+
+  function closeUserMenu() {
+    document.getElementById('user-dropdown').classList.add('hidden');
+  }
+
+  function renderUserMenu() {
+    const container = document.getElementById('user-menu-content');
+    
+    if (!currentUser) {
+      container.innerHTML = `
+        <div class="p-4">
+          <button onclick="showLoginModal()" class="w-full py-2.5 rounded-lg text-white font-semibold text-sm mb-2" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">
+            <i data-lucide="log-in" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:6px;"></i>
+            Entrar como Aluno
+          </button>
+          <button onclick="showSignupModal()" class="w-full py-2.5 rounded-lg font-semibold text-sm" style="border:1px solid rgba(139,92,246,0.3);color:#c4b5fd;">
+            <i data-lucide="user-plus" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:6px;"></i>
+            Registrar
+          </button>
+        </div>
+      `;
+    } else {
+      const xp = currentUser.xp ? currentUser.xp.toLocaleString() : '—';
+      const level = currentUser.level || 'Aluno';
+      const area = currentUser.area || 'Geral';
+
+      container.innerHTML = `
+        <div class="p-4 border-b border-purple-900/30">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full overflow-hidden bg-purple-600/10">
+          <img src="${currentUser.photoUrl}" alt="Avatar de ${currentUser.name}" class="w-full h-full object-cover" />
+        </div>
+            <div>
+              <p class="text-sm font-semibold text-white">${currentUser.name}</p>
+              <p class="text-xs text-gray-400">${currentUser.email}</p>
+            </div>
+          </div>
+        </div>
+        <div class="p-3 space-y-2 border-b border-purple-900/30">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-400">XP Total</span>
+            <span class="text-white font-semibold">${xp}</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-400">Nível</span>
+            <span class="text-purple-400 font-semibold">${level}</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-400">Área</span>
+            <span class="text-white font-semibold truncate">${area}</span>
+          </div>
+        </div>
+        <div class="p-3 space-y-2">
+          <button onclick="closeUserMenu();showProfile('student')" class="w-full flex items-center gap-2 py-2 px-2 rounded-lg text-xs text-gray-300 hover:bg-purple-900/30" style="transition:all 0.2s;">
+            <i data-lucide="user" style="width:14px;height:14px;color:#a78bfa;"></i>
+            Ver Perfil Completo
+          </button>
+          <button onclick="closeUserMenu();showToast('⚙️ Configurações em breve!');void 0;" class="w-full flex items-center gap-2 py-2 px-2 rounded-lg text-xs text-gray-300 hover:bg-purple-900/30" style="transition:all 0.2s;">
+            <i data-lucide="settings" style="width:14px;height:14px;color:#a78bfa;"></i>
+            Configurações
+          </button>
+          <a href="{% url 'logout' %}" class="w-full inline-flex items-center gap-2 py-2 px-2 rounded-lg text-xs text-red-400 hover:bg-red-900/20" style="transition:all 0.2s;">
+            <i data-lucide="log-out" style="width:14px;height:14px;"></i>
+            Sair
+          </a>
+        </div>
+      `;
+    }
+    lucide.createIcons();
+  }
+
+  function showLoginModal() {
+    window.location.href = "{% url 'login' %}?next=" + encodeURIComponent(window.location.pathname);
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    showLoginModal();
+  }
+
+  function showSignupModal() {
+    window.location.href = "{% url 'register' %}";
+  }
+
+  function handleSignup(e) {
+    e.preventDefault();
+    const name = document.getElementById('signup-name').value;
+    const email = document.getElementById('signup-email').value;
+    const password = document.getElementById('signup-password').value;
+    const area = document.getElementById('signup-area').value;
+    
+    if (mockStudents.find(s => s.email === email)) {
+      showToast('❌ Este email já está registrado');
+      return;
+    }
+    
+    const newStudent = {
+      id: mockStudents.length + 1,
+      email,
+      password,
+      name,
+      area,
+      xp: 0,
+      level: 'Bronze',
+      avatar: '🎓'
+    };
+    
+    mockStudents.push(newStudent);
+    currentUser = { ...newStudent };
+    updateUserButton();
+    closeModal();
+    closeUserMenu();
+    showToast(`✅ Conta criada! Bem-vindo, ${name}!`);
+  }
+
+  function logout() {
+    closeUserMenu();
+    window.location.href = "{% url 'logout' %}";
+  }
+
+  function updateUserButton() {
+    const userBtn = document.getElementById('user-btn');
+    const userBtnText = document.getElementById('user-btn-text');
+    
+    if (currentUser) {
+      userBtnText.textContent = currentUser.name.split(' ')[0];
+      userBtn.style.background = 'rgba(139,92,246,0.15)';
+      userBtn.style.border = '1px solid rgba(139,92,246,0.3)';
+    } else {
+      userBtnText.textContent = 'Conectar';
+      userBtn.style.background = 'transparent';
+      userBtn.style.border = '1px solid rgba(139,92,246,0.3)';
+    }
+  }
+
+  function initUserMenu() {
+    updateUserButton();
+  }
+
+  document.addEventListener('DOMContentLoaded', initUserMenu);
+  initUserMenu();
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    const userBtn = document.getElementById('user-btn');
+    const dropdown = document.getElementById('user-dropdown');
+    if (!userBtn?.contains(e.target) && !dropdown?.contains(e.target)) {
+      closeUserMenu();
+    }
+  });
+  const coursesData = [
+    { id:'civil', name:'Engenharia Civil', icon:'building', lessons:48, students:3200, color:'#7c3aed', desc:'Estruturas, geotecnia, hidráulica e construção', topics:['Resistência dos Materiais', 'Análise Estrutural', 'Fundações', 'Hidráulica', 'Estradas e Transportes', 'Construção Civil'], image:'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=600&q=80' },
+    { id:'mecanica', name:'Engenharia Mecânica', icon:'settings', lessons:42, students:2800, color:'#8b5cf6', desc:'Termodinâmica, mecânica dos fluidos, materiais', topics:['Termodinâmica', 'Mecânica dos Fluidos', 'Resistência dos Materiais', 'Dinâmica das Máquinas', 'Fabricação', 'CAD e Projetos'], image:'https://images.unsplash.com/photo-1508962914676-134849a727f0?auto=format&fit=crop&w=600&q=80' },
+    { id:'eletrica', name:'Engenharia Elétrica', icon:'zap', lessons:39, students:2500, color:'#a78bfa', desc:'Circuitos, eletrônica, sistemas de potência', topics:['Circuitos Elétricos', 'Eletrônica', 'Máquinas Elétricas', 'Sistemas de Potência', 'Transmissão de Energia', 'Controle Automático'], image:'https://images.unsplash.com/photo-1517055729445-fa7d27394b48?auto=format&fit=crop&w=600&q=80' },
+    { id:'software', name:'Programação em Python', area:'Software', icon:'code-2', lessons:38, students:4100, color:'#6d28d9', desc:'Aprenda lógica, estruturas e boas práticas em Python com módulos práticos.', instructor:'Prof. Lucas Almeida', duration:'38 min', level:'Iniciante', xp:125, note:'Use o cronômetro para medir o tempo de estudo e acompanhar seu progresso.', topics:['Introdução ao Python', 'Estruturas de Controle e Funções', 'Bibliotecas e Boas Práticas'], videoId:'grcIjJ6bx8k', image:'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80' },
+    { id:'producao', name:'Engenharia de Produção', icon:'bar-chart-3', lessons:36, students:2200, color:'#7c3aed', desc:'Logística, qualidade, gestão de processos', topics:['Planejamento e Controle da Produção', 'Logística e Supply Chain', 'Gestão da Qualidade', 'Engenharia Econômica', 'Pesquisa Operacional', 'Six Sigma'], image:'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80' },
+    { id:'quimica', name:'Engenharia Química', icon:'flask-conical', lessons:33, students:1800, color:'#8b5cf6', desc:'Processos químicos, biotecnologia, materiais', topics:['Termodinâmica Química', 'Cinética e Reatores', 'Operações Unitárias', 'Engenharia de Processo', 'Biotecnologia', 'Tratamento de Efluentes'], image:'https://images.unsplash.com/photo-1532187643603-ba119ca4109e?auto=format&fit=crop&w=600&q=80' },
+    { id:'florestal', name:'Engenharia Florestal', icon:'tree-pine', lessons:40, students:1500, color:'#22c55e', desc:'Silvicultura, gestão florestal e sustentabilidade', topics:['Silvicultura', 'Manejo Florestal', 'Proteção Florestal', 'Tecnologia da Madeira', 'Ecologia Florestal', 'Sustentabilidade Ambiental'], image:'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=600&q=80' },
+    { id:'ambiental', name:'Engenharia Ambiental', icon:'leaf', lessons:30, students:1600, color:'#a78bfa', desc:'Sustentabilidade, recursos hídricos, poluição', topics:['Tratamento de Água', 'Gestão de Resíduos', 'Poluição do Ar', 'Avaliação de Impactos', 'Recursos Hídricos', 'Mudanças Climáticas'], image:'https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=600&q=80' },
+    { id:'computacao', name:'Engenharia da Computação', icon:'cpu', lessons:50, students:3800, color:'#6d28d9', desc:'Hardware, sistemas embarcados, redes', topics:['Arquitetura de Computadores', 'Sistemas Embarcados', 'Redes de Computadores', 'IoT e Automação', 'Processamento de Sinais', 'FPGA e Hardware'], image:'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=600&q=80' }
+  ];
+
+  const rankTiers = [
+    { name:'Bronze', min:0, emoji:'🥉', color:'#cd7f32' },
+    { name:'Prata', min:1000, emoji:'🥈', color:'#c0c0c0' },
+    { name:'Ouro', min:3000, emoji:'🥇', color:'#ffd700' },
+    { name:'Platina', min:5000, emoji:'💎', color:'#a78bfa' },
+    { name:'Diamante', min:10000, emoji:'👑', color:'#7c3aed' }
+  ];
+
+  const leaderboardData = {
+    weekly: [
+      { name:'Ana Rodrigues', xp:2840, area:'Software', avatar:'👩‍💻', streak:21 },
+      { name:'Carlos Silva', xp:2615, area:'Mecânica', avatar:'👨‍🔧', streak:14 },
+      { name:'Maria Santos', xp:2490, area:'Civil', avatar:'👩‍🔬', streak:18 },
+      { name:'João Oliveira', xp:2380, area:'Elétrica', avatar:'⚡', streak:12 },
+      { name:'Fernanda Lima', xp:2210, area:'Produção', avatar:'📊', streak:9 }
+    ],
+    monthly: [
+      { name:'Carlos Silva', xp:9820, area:'Mecânica', avatar:'👨‍🔧', streak:28 },
+      { name:'Ana Rodrigues', xp:9450, area:'Software', avatar:'👩‍💻', streak:21 },
+      { name:'Pedro Costa', xp:8900, area:'Computação', avatar:'🖥️', streak:25 },
+      { name:'Maria Santos', xp:8720, area:'Civil', avatar:'👩‍🔬', streak:18 },
+      { name:'Lucas Mendes', xp:8400, area:'Química', avatar:'🧪', streak:16 }
+    ],
+    alltime: [
+      { name:'Pedro Costa', xp:48500, area:'Computação', avatar:'🖥️', streak:120 },
+      { name:'Ana Rodrigues', xp:42300, area:'Software', avatar:'👩‍💻', streak:95 },
+      { name:'Carlos Silva', xp:39800, area:'Mecânica', avatar:'👨‍🔧', streak:88 },
+      { name:'Juliana Ferreira', xp:37200, area:'Ambiental', avatar:'🌿', streak:76 },
+      { name:'Maria Santos', xp:35600, area:'Civil', avatar:'👩‍🔬', streak:72 }
+    ]
+  };
+
+  const professorsData = [
+    { name:'Dr. Ricardo Almeida', area:'Engenharia Civil', rating:4.9, students:1240, avatar:'👨‍🏫', specialty:'Estruturas de Concreto' },
+    { name:'Dra. Camila Torres', area:'Engenharia de Software', rating:4.8, students:2100, avatar:'👩‍💻', specialty:'Arquitetura de Sistemas' },
+    { name:'Dr. Marcos Vieira', area:'Engenharia Mecânica', rating:4.9, students:980, avatar:'👨‍🔬', specialty:'Termodinâmica Avançada' },
+    { name:'Dra. Patrícia Nunes', area:'Engenharia Elétrica', rating:4.7, students:870, avatar:'👩‍🔧', specialty:'Sistemas de Potência' }
+  ];
+
+  const lessonsData = [
+    { title:'Cálculo Estrutural I', area:'Civil', duration:'45min', level:'Intermediário', xp:120, icon:'building', professor:'Dr. Ricardo Almeida' },
+    { title:'Python para Engenheiros', area:'Software', duration:'60min', level:'Iniciante', xp:80, icon:'code-2', professor:'Dra. Camila Torres' },
+    { title:'Termodinâmica Básica', area:'Mecânica', duration:'50min', level:'Iniciante', xp:90, icon:'settings', professor:'Dr. Marcos Vieira' },
+    { title:'Circuitos Digitais', area:'Elétrica', duration:'55min', level:'Intermediário', xp:110, icon:'zap', professor:'Dra. Patrícia Nunes' },
+    { title:'Gestão da Qualidade', area:'Produção', duration:'40min', level:'Iniciante', xp:70, icon:'bar-chart-3', professor:'Prof. André Lopes' },
+    { title:'Processos Químicos', area:'Química', duration:'50min', level:'Avançado', xp:150, icon:'flask-conical', professor:'Dra. Luciana Martins' },
+    { title:'Redes de Computadores', area:'Computação', duration:'55min', level:'Intermediário', xp:100, icon:'cpu', professor:'Prof. Felipe Rocha' },
+    { title:'Sustentabilidade', area:'Ambiental', duration:'35min', level:'Iniciante', xp:60, icon:'leaf', professor:'Dra. Bianca Ferreira' },
+    { title:'Machine Learning', area:'Software', duration:'70min', level:'Avançado', xp:180, icon:'code-2', professor:'Dra. Camila Torres' }
+  ];
+
+  // =============== STATE ===============
+  let currentRankTab = 'weekly';
+  let currentLessonFilter = 'Todas';
+
+  // =============== RENDER FUNCTIONS ===============
+  function renderCourses() {
+    const grid = document.getElementById('courses-grid');
+    grid.innerHTML = coursesData.map((c, i) => `
+      <div class="glass-card rounded-2xl p-5 cursor-pointer anim-slide-up delay-${i % 8 + 1}" onclick="openCourse('${c.id}')" style="background-image: linear-gradient(to bottom, rgba(15, 6, 28, 0.75), rgba(15, 6, 28, 0.95)), url('${c.image}'); background-size: cover; background-position: center;">
+        <h3 class="font-semibold text-white text-lg mb-1">${c.name}</h3>
+        <p class="text-sm text-gray-400 mb-3">${c.desc}</p>
+        <div class="mt-6 flex flex-col gap-3">
+          <p class="text-xs uppercase tracking-[0.2em] text-[#c4b5fd]">Conteúdo pensado para sua área</p>
+          <a href="/cursos/?area=${c.id}" class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">Explorar área</a>
+        </div>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+
+  function renderAllCourses() {
+    const grid = document.getElementById('all-courses-grid');
+    grid.innerHTML = coursesData.map((c, i) => `
+      <div class="glass-card rounded-2xl p-6 cursor-pointer anim-slide-up delay-${i % 3 + 1} hover:scale-105 transition-transform" onclick="openCourseDetail('${c.id}')">
+        <div class="flex items-start justify-between mb-4">
+          <div class="course-icon w-14 h-14 rounded-xl flex items-center justify-center">
+            <i data-lucide="${c.icon}" style="width:28px;height:28px;color:${c.color};"></i>
+          </div>
+          <span class="px-2 py-1 rounded-lg text-[10px] font-medium text-white" style="background:${c.color}33;">${c.students.toLocaleString()} alunos</span>
+        </div>
+        <h3 class="font-bold text-white text-lg mb-2">${c.name}</h3>
+        <p class="text-base text-white font-semibold mb-4 leading-6">${c.desc}</p>
+        <div class="mb-4 flex flex-wrap gap-2">
+          ${c.topics.slice(0, 3).map(t => `<span class="text-[10px] px-2 py-1 rounded-full" style="background:${c.color}22;color:${c.color};">${t}</span>`).join('')}
+          ${c.topics.length > 3 ? `<span class="text-[10px] px-2 py-1 rounded-full text-gray-500">+${c.topics.length - 3} mais</span>` : ''}
+        </div>
+        <div class="flex items-center justify-between pt-4 border-t border-purple-900/20">
+          <div>
+            <p class="text-xs text-gray-400">Aulas</p>
+            <p class="text-lg font-bold text-white">${c.lessons}</p>
+          </div>
+          <button class="px-4 py-2 rounded-lg text-xs font-medium text-white" style="background:${c.color};">Ver Detalhes</button>
+        </div>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+
+  function renderRankTiers() {
+    const container = document.getElementById('rank-tiers');
+    container.innerHTML = rankTiers.map(t => `
+      <div class="glass-card rounded-xl px-4 py-2 flex items-center gap-2 cursor-default">
+        <span class="text-lg">${t.emoji}</span>
+        <div>
+          <p class="text-xs font-semibold" style="color:${t.color};">${t.name}</p>
+          <p class="text-[10px] text-gray-500">${t.min.toLocaleString()}+ XP</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderLeaderboard(tab) {
+    const container = document.getElementById('leaderboard');
+    const data = leaderboardData[tab];
+    const medals = ['🥇','🥈','🥉'];
+    container.innerHTML = data.map((p, i) => `
+      <div class="flex items-center gap-3 p-3 rounded-xl lesson-row ${i === 0 ? 'anim-shimmer' : ''}">
+        <span class="text-lg w-8 text-center font-bold ${i < 3 ? '' : 'text-gray-600'}">${i < 3 ? medals[i] : i + 1}</span>
+        <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg" style="background:rgba(139,92,246,${0.3 - i * 0.04});">${p.avatar}</div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-white truncate">${p.name}</p>
+          <p class="text-xs text-gray-500">${p.area} · 🔥${p.streak} dias</p>
+        </div>
+        <div class="text-right">
+          <p class="text-sm font-bold stat-number" style="color:#a78bfa;">${p.xp.toLocaleString()}</p>
+          <p class="text-[10px] text-gray-500">XP</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderProfessors() {
+    const grid = document.getElementById('professors-grid');
+    grid.innerHTML = professorsData.map((p, i) => `
+      <div class="glass-card rounded-2xl p-5 text-center cursor-pointer anim-slide-up delay-${i + 1}" onclick="openProfessor('${p.name}')">
+        <div class="w-16 h-16 rounded-full flex items-center justify-center text-2xl mx-auto mb-3" style="background:linear-gradient(135deg,rgba(139,92,246,0.3),rgba(109,40,217,0.2));border:2px solid rgba(139,92,246,0.3);">${p.avatar}</div>
+        <h3 class="font-semibold text-white text-sm mb-0.5">${p.name}</h3>
+        <p class="text-xs text-purple-400 mb-1">${p.specialty}</p>
+        <p class="text-[10px] text-gray-500 mb-3">${p.area}</p>
+        <div class="flex items-center justify-center gap-3">
+          <span class="text-xs text-yellow-400">⭐ ${p.rating}</span>
+          <span class="text-xs text-gray-500">${p.students.toLocaleString()} alunos</span>
+        </div>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+
+  function renderLessonFilters() {
+    const areas = ['Todas', ...new Set(lessonsData.map(l => l.area))];
+    const container = document.getElementById('lesson-filters');
+    container.innerHTML = areas.map(a => `
+      <button onclick="filterLessons('${a}')" class="px-4 py-1.5 rounded-lg text-xs font-medium transition-all ${currentLessonFilter === a ? 'tab-active' : 'text-gray-400'}" style="${currentLessonFilter !== a ? 'background:rgba(139,92,246,0.05);' : ''}">${a}</button>
+    `).join('');
+  }
+
+  function renderLessons() {
+    const grid = document.getElementById('lessons-grid');
+    const filtered = currentLessonFilter === 'Todas' ? lessonsData : lessonsData.filter(l => l.area === currentLessonFilter);
+    const levelColors = { 'Iniciante':'#22c55e', 'Intermediário':'#f59e0b', 'Avançado':'#ef4444' };
+    grid.innerHTML = filtered.map((l, i) => `
+      <div class="glass-card rounded-2xl p-5 cursor-pointer anim-slide-up delay-${i % 4 + 1}" onclick="openLesson('${l.title}')">
+        <div class="flex items-start justify-between mb-3">
+          <div class="course-icon w-10 h-10 rounded-lg flex items-center justify-center">
+            <i data-lucide="${l.icon}" style="width:20px;height:20px;color:#a78bfa;"></i>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-medium" style="background:${levelColors[l.level]}22;color:${levelColors[l.level]};">${l.level}</span>
+        </div>
+        <h3 class="font-semibold text-white text-sm mb-1">${l.title}</h3>
+        <p class="text-xs text-gray-500 mb-3">${l.professor}</p>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-gray-400 flex items-center gap-1"><i data-lucide="clock" style="width:12px;height:12px;"></i> ${l.duration}</span>
+          <span class="text-xs font-medium flex items-center gap-1" style="color:#a78bfa;"><i data-lucide="zap" style="width:12px;height:12px;"></i> +${l.xp} XP</span>
+        </div>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+
+  // =============== INTERACTIONS ===============
+  function switchRankTab(tab) {
+    currentRankTab = tab;
+    ['weekly','monthly','alltime'].forEach(t => {
+      const el = document.getElementById('tab-' + t);
+      if (t === tab) { el.className = 'px-4 py-1.5 rounded-lg text-xs font-medium tab-active transition-all'; el.style.background = ''; }
+      else { el.className = 'px-4 py-1.5 rounded-lg text-xs font-medium text-gray-400 transition-all'; el.style.background = 'rgba(139,92,246,0.05)'; }
+    });
+    renderLeaderboard(tab);
+  }
+
+  function filterLessons(area) {
+    currentLessonFilter = area;
+    renderLessonFilters();
+    renderLessons();
+  }
+
+  function toggleMobile() {
+    const menu = document.getElementById('mobile-menu');
+    menu.classList.toggle('hidden');
+  }
+
+  function showToast(msg) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
+  }
+
+  function openModal(content) {
+    const overlay = document.getElementById('modal-overlay');
+    const modalContent = document.getElementById('modal-content');
+    if (!overlay || !modalContent) return;
+    modalContent.innerHTML = content;
+    overlay.classList.add('active');
+    lucide.createIcons();
+  }
+
+  function openCourse(id) {
+  const c = coursesData.find(x => x.id === id);
+  if (!c) return;
+
+  const relatedLessons = lessonsData.filter(l => 
+    l.area === (c.area || c.name.replace('Engenharia ','').replace('de ','').replace('da ','') )
+  );
+
+  // Aqui definimos o ID do vídeo (pode vir do seu coursesData ou um padrão)
+  const videoId = c.videoId || 'dQw4w9WgXcQ'; // Vídeo padrão caso não tenha no objeto
+
+  openModal(`
+    <div class="space-y-6">
+      <!-- Cabeçalho do Modal -->
+      <div class="flex justify-between items-start">
+        <div>
+          <h2 class="text-2xl font-bold gradient-text">${c.name}</h2>
+          <p class="text-sm text-gray-400 mb-3">${c.instructor}</p>
+          <div class="flex flex-wrap gap-2 text-[11px] text-gray-400">
+            <span>${c.area || 'Software'}</span>
+            <span>·</span>
+            <span>${c.duration || '38 min'}</span>
+            <span>·</span>
+            <span>${c.level || 'Iniciante'}</span>
+            <span>·</span>
+            <span>${c.xp || 125} XP</span>
+          </div>
+          ${c.note ? `<p class="text-xs text-gray-400 mt-4">${c.note}</p>` : ''}
+        </div>
+        <button onclick="closeModal()" class="p-2 hover:bg-white/10 rounded-lg transition">
+          <i data-lucide="x" class="text-gray-400"></i>
+        </button>
+      </div>
+
+      <!-- Video Player (Aspect Ratio 16:9) -->
+      <div class="relative w-full rounded-xl overflow-hidden border border-purple-500/30 shadow-2xl bg-black" style="padding-top: 56.25%;">
+        <iframe 
+          class="absolute top-0 left-0 w-full h-full"
+          src="https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1" 
+          title="${c.name}" 
+          frameborder="0" 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+          allowfullscreen>
+        </iframe>
+      </div>
+
+      <!-- Opções de aulas -->
+      <div class="space-y-3">
+        <h3 class="text-white font-semibold flex items-center gap-2">
+          <i data-lucide="play-circle" class="w-4 h-4 text-purple-400"></i>
+          Opções de aulas
+        </h3>
+        <div class="grid gap-2">
+          ${c.topics && c.topics.length > 0 ? c.topics.map((topic, index) => `
+            <div class="lesson-row p-3 rounded-xl border border-white/5 bg-white/5 flex items-center gap-3 group cursor-default">
+              <span class="text-xs font-mono text-purple-400">0${index + 1}</span>
+              <span class="text-sm text-gray-200 group-hover:text-white transition">${topic}</span>
+            </div>
+          `).join('') : relatedLessons.map(l => `
+            <div class="lesson-row p-3 rounded-xl border border-white/5 bg-white/5 flex items-center justify-between group cursor-pointer">
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-mono text-purple-400">0${relatedLessons.indexOf(l) + 1}</span>
+                <span class="text-sm text-gray-200 group-hover:text-white transition">${l.title}</span>
+              </div>
+              <span class="text-xs text-gray-500">${l.duration || '15:00'}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `);
+  // Importante: Reinicia os ícones do Lucide dentro do modal
+  lucide.createIcons();
+}
+  function openCourseDetail(id) {
+    openCourse(id);
+  }
+
+  function openLesson(title) {
+    const l = lessonsData.find(x => x.title === title);
+    if (!l) return;
+    openModal(`
+      <div class="flex items-start justify-between mb-6">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium mb-2" style="background:rgba(139,92,246,0.15);color:#c4b5fd;">${l.area}</span>
+          <h3 class="text-xl font-bold text-white">${l.title}</h3>
+          <p class="text-xs text-gray-400 mt-1">${l.professor}</p>
+        </div>
+        <button onclick="closeModal()" class="p-2 rounded-lg" style="background:rgba(139,92,246,0.1);"><i data-lucide="x" style="width:16px;height:16px;color:#a78bfa;"></i></button>
+      </div>
+      <div class="flex gap-4 mb-6">
+        <div class="flex items-center gap-1 text-xs text-gray-400"><i data-lucide="clock" style="width:14px;height:14px;"></i> ${l.duration}</div>
+        <div class="flex items-center gap-1 text-xs" style="color:#a78bfa;"><i data-lucide="zap" style="width:14px;height:14px;"></i> +${l.xp} XP</div>
+        <div class="flex items-center gap-1 text-xs text-gray-400"><i data-lucide="signal" style="width:14px;height:14px;"></i> ${l.level}</div>
+      </div>
+      <div class="rounded-xl p-6 mb-6 flex items-center justify-center" style="background:rgba(139,92,246,0.08);border:1px dashed rgba(139,92,246,0.2);min-height:180px;">
+        <div class="text-center">
+          <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">
+            <i data-lucide="play" style="width:28px;height:28px;color:white;"></i>
+          </div>
+          <p class="text-sm text-gray-400">Clique para iniciar a aula</p>
+        </div>
+      </div>
+      <h4 class="text-sm font-semibold text-white mb-2">Conteúdo da Aula</h4>
+      <div class="space-y-2 mb-6">
+        <div class="flex items-center gap-2 p-2 rounded-lg" style="background:rgba(139,92,246,0.04);"><i data-lucide="file-text" style="width:14px;height:14px;color:#a78bfa;"></i><span class="text-xs text-gray-300">Introdução e conceitos fundamentais</span></div>
+        <div class="flex items-center gap-2 p-2 rounded-lg" style="background:rgba(139,92,246,0.04);"><i data-lucide="file-text" style="width:14px;height:14px;color:#a78bfa;"></i><span class="text-xs text-gray-300">Teoria e fórmulas aplicadas</span></div>
+        <div class="flex items-center gap-2 p-2 rounded-lg" style="background:rgba(139,92,246,0.04);"><i data-lucide="file-text" style="width:14px;height:14px;color:#a78bfa;"></i><span class="text-xs text-gray-300">Exercícios práticos</span></div>
+        <div class="flex items-center gap-2 p-2 rounded-lg" style="background:rgba(139,92,246,0.04);"><i data-lucide="check-circle" style="width:14px;height:14px;color:#22c55e;"></i><span class="text-xs text-gray-300">Quiz de revisão (+${Math.round(l.xp * 0.3)} XP bônus)</span></div>
+      </div>
+      <button onclick="showToast('🎬 Aula iniciada: ${l.title}');closeModal();" class="w-full py-3 rounded-xl text-white font-semibold text-sm" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">Iniciar Aula</button>
+    `);
+    lucide.createIcons();
+  }
+
+  function openProfessor(name) {
+    const p = professorsData.find(x => x.name === name);
+    if (!p) return;
+    openModal(`
+      <div class="text-center mb-6">
+        <button onclick="closeModal()" class="absolute top-4 right-4 p-2 rounded-lg" style="background:rgba(139,92,246,0.1);"><i data-lucide="x" style="width:16px;height:16px;color:#a78bfa;"></i></button>
+        <div class="w-20 h-20 rounded-full flex items-center justify-center text-3xl mx-auto mb-3" style="background:linear-gradient(135deg,rgba(139,92,246,0.3),rgba(109,40,217,0.2));border:2px solid rgba(139,92,246,0.3);">${p.avatar}</div>
+        <h3 class="text-xl font-bold text-white">${p.name}</h3>
+        <p class="text-sm text-purple-400">${p.specialty}</p>
+        <p class="text-xs text-gray-500">${p.area}</p>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="text-center p-3 rounded-xl" style="background:rgba(139,92,246,0.08);"><p class="text-lg font-bold text-yellow-400">⭐ ${p.rating}</p><p class="text-[10px] text-gray-500">Avaliação</p></div>
+        <div class="text-center p-3 rounded-xl" style="background:rgba(139,92,246,0.08);"><p class="text-lg font-bold text-white">${p.students.toLocaleString()}</p><p class="text-[10px] text-gray-500">Alunos</p></div>
+        <div class="text-center p-3 rounded-xl" style="background:rgba(139,92,246,0.08);"><p class="text-lg font-bold text-white">${lessonsData.filter(l => l.professor === p.name).length}</p><p class="text-[10px] text-gray-500">Aulas</p></div>
+      </div>
+      <h4 class="text-sm font-semibold text-white mb-3">Aulas deste Professor</h4>
+      <div class="space-y-2 mb-6">
+        ${lessonsData.filter(l => l.professor === p.name).map(l => `
+          <div class="flex items-center gap-3 p-3 rounded-xl lesson-row cursor-pointer" style="background:rgba(139,92,246,0.04);" onclick="closeModal();setTimeout(()=>openLesson('${l.title}'),400);">
+            <i data-lucide="${l.icon}" style="width:16px;height:16px;color:#a78bfa;"></i>
+            <div class="flex-1"><p class="text-sm text-white">${l.title}</p><p class="text-[10px] text-gray-500">${l.duration} · ${l.level}</p></div>
+            <i data-lucide="chevron-right" style="width:14px;height:14px;color:#666;"></i>
+          </div>
+        `).join('')}
+      </div>
+      <button onclick="showToast('📧 Mensagem enviada para ${p.name}!');closeModal();" class="w-full py-3 rounded-xl text-white font-semibold text-sm" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">Enviar Mensagem</button>
+    `);
+    lucide.createIcons();
+  }
+
+  function showProfile(type) {
+    if (type === 'student') {
+      openModal(`
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-xl font-bold text-white">Perfil do Aluno</h3>
+          <button onclick="closeModal()" class="p-2 rounded-lg" style="background:rgba(139,92,246,0.1);"><i data-lucide="x" style="width:16px;height:16px;color:#a78bfa;"></i></button>
+        </div>
+        <div class="text-center mb-6">
+          <div class="w-20 h-20 rounded-full flex items-center justify-center text-3xl mx-auto mb-3" style="background:linear-gradient(135deg,rgba(139,92,246,0.3),rgba(109,40,217,0.2));border:2px solid rgba(139,92,246,0.3);">🎓</div>
+          <h4 class="text-lg font-bold text-white">Estudante</h4>
+          <p class="text-xs text-gray-400">Nível: Ouro 🥇</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <div class="text-center p-3 rounded-xl" style="background:rgba(139,92,246,0.08);"><p class="text-lg font-bold" style="color:#a78bfa;">4,720</p><p class="text-[10px] text-gray-500">XP Total</p></div>
+          <div class="text-center p-3 rounded-xl" style="background:rgba(139,92,246,0.08);"><p class="text-lg font-bold text-white">23</p><p class="text-[10px] text-gray-500">Aulas Concluídas</p></div>
+          <div class="text-center p-3 rounded-xl" style="background:rgba(139,92,246,0.08);"><p class="text-lg font-bold text-orange-400">14🔥</p><p class="text-[10px] text-gray-500">Sequência</p></div>
+          <div class="text-center p-3 rounded-xl" style="background:rgba(139,92,246,0.08);"><p class="text-lg font-bold text-white">8</p><p class="text-[10px] text-gray-500">Conquistas</p></div>
+        </div>
+        <h4 class="text-sm font-semibold text-white mb-3">Cursos Ativos</h4>
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl" style="background:rgba(139,92,246,0.04);">
+            <div class="flex justify-between mb-2"><span class="text-xs text-white">Eng. de Software</span><span class="text-[10px] text-gray-500">72%</span></div>
+            <div class="progress-track h-1.5"><div class="h-full rounded-full" style="width:72%;background:linear-gradient(90deg,#7c3aed,#a78bfa);"></div></div>
+          </div>
+          <div class="p-3 rounded-xl" style="background:rgba(139,92,246,0.04);">
+            <div class="flex justify-between mb-2"><span class="text-xs text-white">Eng. Civil</span><span class="text-[10px] text-gray-500">45%</span></div>
+            <div class="progress-track h-1.5"><div class="h-full rounded-full" style="width:45%;background:linear-gradient(90deg,#7c3aed,#a78bfa);"></div></div>
+          </div>
+        </div>
+      `);
+    } else {
+      openModal(`
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-xl font-bold text-white">Painel do Professor</h3>
+          <button onclick="closeModal()" class="p-2 rounded-lg" style="background:rgba(139,92,246,0.1);"><i data-lucide="x" style="width:16px;height:16px;color:#a78bfa;"></i></button>
+        </div>
+        <div class="text-center mb-6">
+          <div class="w-20 h-20 rounded-full flex items-center justify-center text-3xl mx-auto mb-3" style="background:linear-gradient(135deg,rgba(139,92,246,0.3),rgba(109,40,217,0.2));border:2px solid rgba(139,92,246,0.3);">👨‍🏫</div>
+          <h4 class="text-lg font-bold text-white">Professor</h4>
+          <p class="text-xs text-gray-400">Acesse o painel de gerenciamento</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <div class="text-center p-3 rounded-xl" style="background:rgba(139,92,246,0.08);"><p class="text-lg font-bold text-white">12</p><p class="text-[10px] text-gray-500">Aulas Criadas</p></div>
+          <div class="text-center p-3 rounded-xl" style="background:rgba(139,92,246,0.08);"><p class="text-lg font-bold text-white">340</p><p class="text-[10px] text-gray-500">Alunos Ativos</p></div>
+          <div class="text-center p-3 rounded-xl" style="background:rgba(139,92,246,0.08);"><p class="text-lg font-bold text-yellow-400">⭐ 4.8</p><p class="text-[10px] text-gray-500">Avaliação Média</p></div>
+          <div class="text-center p-3 rounded-xl" style="background:rgba(139,92,246,0.08);"><p class="text-lg font-bold" style="color:#a78bfa;">89%</p><p class="text-[10px] text-gray-500">Taxa de Conclusão</p></div>
+        </div>
+        <div class="space-y-2">
+          <button onclick="showToast('📝 Criando nova aula...');closeModal();" class="w-full py-3 rounded-xl text-white font-semibold text-sm flex items-center justify-center gap-2" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);"><i data-lucide="plus" style="width:16px;height:16px;"></i> Criar Nova Aula</button>
+          <button onclick="showToast('📊 Abrindo relatórios...');closeModal();" class="w-full py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2" style="border:1px solid rgba(139,92,246,0.3);color:#c4b5fd;"><i data-lucide="bar-chart-3" style="width:16px;height:16px;"></i> Ver Relatórios</button>
+        </div>
+      `);
+    }
+    lucide.createIcons();
+  }
+
+  // =============== ELEMENT SDK ===============
+  const defaultConfig = {
+    platform_name: 'EngAcademy',
+    hero_title: 'Domine a Engenharia',
+    hero_subtitle: 'A plataforma definitiva para estudantes e professores. Aprenda, ensine e evolua em todas as áreas da engenharia.',
+    cta_button_text: 'Comece Agora',
+    ranking_title: 'Ranking dos Engenheiros',
+    courses_title: 'Áreas da Engenharia',
+    professors_title: 'Nossos Professores',
+    background_color: '#0a0412',
+    surface_color: '#140a23',
+    text_color: '#e8e0f0',
+    primary_color: '#7c3aed',
+    accent_color: '#a78bfa',
+    font_family: 'Outfit',
+    font_size: 16
+  };
+
+  function applyConfig(config) {
+    const c = { ...defaultConfig, ...config };
+    const font = c.font_family || defaultConfig.font_family;
+    const baseFont = 'Arial, sans-serif';
+    const fontStack = `${font}, ${baseFont}`;
+    const size = c.font_size || defaultConfig.font_size;
+
+    document.body.style.fontFamily = fontStack;
+    document.body.style.background = c.background_color;
+    document.body.style.color = c.text_color;
+
+    // Platform name
+    const navBrand = document.getElementById('nav-brand');
+    const footerBrand = document.getElementById('footer-brand');
+    if (navBrand) navBrand.textContent = c.platform_name;
+    if (footerBrand) footerBrand.textContent = c.platform_name;
+
+    // Hero
+    const heroTitle = document.getElementById('hero-title');
+    if (heroTitle) {
+      heroTitle.innerHTML = c.hero_title.includes('Engenharia')
+        ? c.hero_title.replace('Engenharia', '<span class="gradient-text">Engenharia</span>')
+        : c.hero_title;
+      heroTitle.style.fontFamily = fontStack;
+      heroTitle.style.fontSize = `${size * 3}px`;
+    }
+
+    const heroSub = document.getElementById('hero-subtitle');
+    if (heroSub) { heroSub.textContent = c.hero_subtitle; heroSub.style.fontSize = `${size}px`; }
+
+    const ctaBtn = document.getElementById('cta-btn');
+    if (ctaBtn) { ctaBtn.innerHTML = `${c.cta_button_text} <i data-lucide="arrow-right" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-left:4px;"></i>`; ctaBtn.style.background = `linear-gradient(135deg,${c.primary_color},${adjustColor(c.primary_color, -20)})`; }
+
+    // Section titles
+    const coursesTitle = document.getElementById('courses-title');
+    if (coursesTitle) { coursesTitle.innerHTML = c.courses_title.includes('Engenharia') ? c.courses_title.replace('Engenharia', '<span class="gradient-text">Engenharia</span>') : c.courses_title; coursesTitle.style.fontSize = `${size * 2}px`; }
+
+    const rankTitle = document.getElementById('ranking-title');
+    if (rankTitle) { rankTitle.innerHTML = c.ranking_title.includes('Engenheiros') ? c.ranking_title.replace('Engenheiros', '<span class="gradient-text">Engenheiros</span>') : c.ranking_title; rankTitle.style.fontSize = `${size * 2}px`; }
+
+    const profTitle = document.getElementById('professors-title');
+    if (profTitle) { profTitle.innerHTML = c.professors_title.includes('Professores') ? c.professors_title.replace('Professores', '<span class="gradient-text">Professores</span>') : c.professors_title; profTitle.style.fontSize = `${size * 2}px`; }
+
+    // Update gradient-text color dynamically
+    document.querySelectorAll('.gradient-text').forEach(el => {
+      el.style.background = `linear-gradient(135deg, ${c.accent_color}, ${c.primary_color}, ${c.accent_color})`;
+      el.style.webkitBackgroundClip = 'text';
+      el.style.webkitTextFillColor = 'transparent';
+      el.style.backgroundClip = 'text';
+    });
+
+    // Glass cards surface color
+    document.querySelectorAll('.glass-card').forEach(el => {
+      el.style.background = `${c.surface_color}99`;
+      el.style.borderColor = `${c.primary_color}26`;
+    });
+
+    lucide.createIcons();
+  }
+
+  function adjustColor(hex, amount) {
+    hex = hex.replace('#', '');
+    let r = Math.max(0, Math.min(255, parseInt(hex.substr(0,2),16) + amount));
+    let g = Math.max(0, Math.min(255, parseInt(hex.substr(2,2),16) + amount));
+    let b = Math.max(0, Math.min(255, parseInt(hex.substr(4,2),16) + amount));
+    return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`;
+  }
+
+  if (window.elementSdk) {
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => { applyConfig(config); },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+          { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+          { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+          { get: () => config.primary_color || defaultConfig.primary_color, set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); } },
+          { get: () => config.accent_color || defaultConfig.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } }
+        ],
+        borderables: [],
+        fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+        fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } }
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['platform_name', config.platform_name || defaultConfig.platform_name],
+        ['hero_title', config.hero_title || defaultConfig.hero_title],
+        ['hero_subtitle', config.hero_subtitle || defaultConfig.hero_subtitle],
+        ['cta_button_text', config.cta_button_text || defaultConfig.cta_button_text],
+        ['ranking_title', config.ranking_title || defaultConfig.ranking_title],
+        ['courses_title', config.courses_title || defaultConfig.courses_title],
+        ['professors_title', config.professors_title || defaultConfig.professors_title]
+      ])
+    });
+  }
+
+  // =============== INIT ===============
+  renderCourses();
+  renderAllCourses();
+  renderRankTiers();
+  renderLeaderboard('weekly');
+  renderProfessors();
+  renderLessonFilters();
+  renderLessons();
+  renderNews();
+  applyConfig(defaultConfig);
+  lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f150bd681b7d868',t:'MTc3NzAzMzA2MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

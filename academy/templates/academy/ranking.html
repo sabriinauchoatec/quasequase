@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EngAcademy - Ranking</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            outfit: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    * { box-sizing: border-box; }
+
+    .app-scroll { height: 100%; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
+
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    @keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px rgba(139,92,246,0.3)} 50%{box-shadow:0 0 40px rgba(139,92,246,0.6)} }
+    @keyframes slide-up { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes slide-right { from{opacity:0;transform:translateX(-40px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes count-up { from{opacity:0;transform:scale(0.5)} to{opacity:1;transform:scale(1)} }
+    @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+    @keyframes rotate-slow { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes bar-fill { from{width:0} to{width:var(--bar-width)} }
+    @keyframes badge-pop { 0%{transform:scale(0) rotate(-15deg)} 60%{transform:scale(1.2) rotate(5deg)} 100%{transform:scale(1) rotate(0deg)} }
+    @keyframes orbit { from{transform:rotate(0deg) translateX(120px) rotate(0deg)} to{transform:rotate(360deg) translateX(120px) rotate(-360deg)} }
+
+    .anim-float { animation: float 4s ease-in-out infinite; }
+    .anim-glow { animation: pulse-glow 3s ease-in-out infinite; }
+    .anim-slide-up { animation: slide-up 0.7s ease-out both; }
+    .anim-slide-right { animation: slide-right 0.6s ease-out both; }
+    .anim-count { animation: count-up 0.5s ease-out both; }
+    .anim-shimmer { background: linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.1) 50%, transparent 100%); background-size: 200% 100%; animation: shimmer 3s linear infinite; }
+    .anim-rotate { animation: rotate-slow 20s linear infinite; }
+    .anim-bar { animation: bar-fill 1.5s ease-out both; }
+    .anim-badge { animation: badge-pop 0.6s ease-out both; }
+    .anim-orbit { animation: orbit 15s linear infinite; }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+    .delay-6 { animation-delay: 0.6s; }
+    .delay-7 { animation-delay: 0.7s; }
+    .delay-8 { animation-delay: 0.8s; }
+
+    .glass-card {
+      background: rgba(20, 10, 35, 0.6);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(139, 92, 246, 0.15);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card:hover {
+      border-color: rgba(139, 92, 246, 0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #a78bfa, #7c3aed, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px;
+      background: linear-gradient(90deg, #7c3aed, #a78bfa);
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    .rank-badge {
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    }
+
+    .progress-track { background: rgba(139, 92, 246, 0.1); border-radius: 999px; overflow: hidden; }
+
+    .tab-active {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: white;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+    }
+
+    .course-icon {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(124, 58, 237, 0.1));
+      border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+
+    .hero-grid {
+      background-image:
+        linear-gradient(rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; pointer-events: none;
+    }
+
+    .lesson-row { transition: all 0.3s ease; }
+    .lesson-row:hover { background: rgba(139, 92, 246, 0.05); padding-left: 8px; }
+
+    .stat-number { font-variant-numeric: tabular-nums; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0412; }
+    ::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a78bfa; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; z-index: 100;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+    .modal-content {
+      background: linear-gradient(135deg, #0f0720, #1a0d2e);
+      border: 1px solid rgba(139,92,246,0.3); border-radius: 16px;
+      max-width: 600px; width: 90%; max-height: 80%; overflow-y: auto; padding: 32px;
+      transform: scale(0.9); transition: transform 0.3s ease;
+    }
+    .modal-overlay.active .modal-content { transform: scale(1); }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white;
+      padding: 12px 20px; border-radius: 10px; font-family: 'Outfit', sans-serif;
+      animation: slide-right 0.4s ease-out; box-shadow: 0 8px 25px rgba(124,58,237,0.4);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full" style="margin:0; background:#0a0412; color:#e8e0f0; font-family:'Outfit',sans-serif;">
+  <div id="toast-container" class="toast-container"></div>
+  <div id="modal-overlay" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+   <div class="modal-content" id="modal-content"></div>
+  </div>
+  <div id="app-wrapper">
+   <!-- LOGIN BANNER -->
+   <div id="login-banner" class="sticky top-0 z-50" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);padding:14px 16px;text-align:center;border-bottom:2px solid #a78bfa;box-shadow:0 4px 12px rgba(124,58,237,0.3);">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+     <div class="flex-1 min-w-0">
+     </div><button onclick="document.getElementById('login-banner').style.display='none'" class="p-1 hover:bg-white/20 rounded transition flex-shrink-0"> <i data-lucide="x" style="width:16px;height:16px;color:white;"></i> </button>
+    </div>
+   </div><!-- ORBS -->
+   <div class="orb" style="width:400px;height:400px;background:#7c3aed;top:-100px;left:-100px;"></div>
+   <div class="orb" style="width:300px;height:300px;background:#a78bfa;bottom:20%;right:-80px;"></div>
+   <div class="orb" style="width:250px;height:250px;background:#6d28d9;top:50%;left:30%;"></div>
+   
+   <!-- NAVBAR -->
+   <nav class="fixed top-0 left-0 w-full z-[100]" style="background: #0a0412; border-bottom: 3px solid rgba(139,92,246,0.15);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between">
+     <!-- Logo -->
+     <div class="flex items-center">
+      <span id="nav-brand" class="text-2xl font-bold gradient-text" style="letter-spacing: -0.5px;">EngAcademy</span>
+     </div>
+     <div class="hidden md:flex items-center gap-6">
+      <a href="/" class="nav-link text-sm text-gray-300 hover:text-white transition">Início</a> <a href="/aulas/" class="nav-link text-sm text-gray-300 hover:text-white transition">Aulas em Destaque</a> <a href="/cursos/" class="nav-link text-sm text-gray-300 hover:text-white transition">Todas as Aulas</a> <a href="/ranking/" class="nav-link text-sm text-gray-300 hover:text-white transition">Ranking</a> <a href="/professores/" class="nav-link text-sm text-gray-300 hover:text-white transition">Professores</a> <a href="/calculadora/" class="nav-link text-sm text-gray-300 hover:text-white transition">Calculadora</a> <a href="/cronometro/" class="nav-link text-sm text-gray-300 hover:text-white transition">Cronômetro</a>
+     </div>
+     <div class="flex items-center gap-3">
+      <button id="user-btn" onclick="toggleUserMenu()" class="hidden sm:flex items-center justify-center px-3 py-1.5 rounded-lg text-sm" style="border:1px solid rgba(139,92,246,0.3);color:#c4b5fd;min-width:130px;" onmouseenter="this.style.background='rgba(139,92,246,0.1)'" onmouseleave="this.style.background='transparent'">
+        {% if user.is_authenticated %}
+          <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|default:user.username|urlencode }}&background=7c3aed&color=ffffff&rounded=true&size=64" class="w-8 h-8 rounded-full object-cover mr-2" alt="Avatar de {{ user.get_full_name|default:user.username }}">
+          <span id="user-btn-text">{{ user.get_full_name|default:user.username }}</span>
+        {% else %}
+          <span id="user-btn-text">Conectar</span>
+        {% endif %}
+      </button>
+      <button class="md:hidden p-2" onclick="toggleMobile()" id="mobile-toggle"> <i data-lucide="menu" style="width:20px;height:20px;color:#c4b5fd;"></i> </button>
+     </div>
+     <!-- User Dropdown Menu -->
+     <div id="user-dropdown" class="hidden absolute top-16 right-4 rounded-xl shadow-lg z-50" style="background:linear-gradient(135deg,#0f0720,#1a0d2e);border:1px solid rgba(139,92,246,0.3);min-width:280px;">
+      <div id="user-menu-content"></div>
+      <div class="h-20"></div>
+     </div>
+    </div>
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden md:hidden px-4 pb-4">
+     <div class="flex flex-col gap-2 pt-2" style="border-top:1px solid rgba(139,92,246,0.1);">
+      <a href="/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Início</a> <a href="/aulas/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Aulas em Destaque</a> <a href="/cursos/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Todas as Aulas</a> <a href="/ranking/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Ranking</a> <a href="/professores/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Professores</a> <a href="/calculadora/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Calculadora</a> <a href="/cronometro/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Cronômetro</a>
+     </div>
+    </div>
+   </nav>
+
+   <!-- RANKING SECTION -->
+   <section id="ranking" class="relative py-16 sm:py-20 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+     <div class="text-center mb-12">
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-medium mb-4" style="background:rgba(139,92,246,0.15);color:#c4b5fd;">Competição</span>
+      <h2 id="ranking-title" class="text-3xl sm:text-4xl font-bold text-white mb-3">Ranking dos <span class="gradient-text">Engenheiros</span></h2>
+      <p class="text-gray-400 max-w-md mx-auto text-sm">Suba no ranking completando aulas, quizzes e desafios</p>
+     </div>
+     
+     <!-- Rank Tiers -->
+     <div class="flex flex-wrap justify-center gap-3 mb-8" id="rank-tiers">
+      <div class="glass-card rounded-3xl p-5 text-center w-full sm:w-auto min-w-[200px]">
+        <p class="text-xs uppercase tracking-[0.3em] text-purple-400 mb-2">★ Líder ★</p>
+        <h3 class="text-xl font-bold text-white">Campeões</h3>
+        <p class="text-sm text-gray-400 mt-2">Veja quem lidera a plataforma.</p>
+      </div>
+      <div class="glass-card rounded-3xl p-5 text-center w-full sm:w-auto min-w-[200px]">
+        <p class="text-xs uppercase tracking-[0.3em] text-purple-300 mb-2">Desafios</p>
+        <h3 class="text-xl font-bold text-white">Mais Ativos</h3>
+        <p class="text-sm text-gray-400 mt-2">Alunos que mais avançam nas tarefas.</p>
+      </div>
+      <div class="glass-card rounded-3xl p-5 text-center w-full sm:w-auto min-w-[200px]">
+        <p class="text-xs uppercase tracking-[0.3em] text-purple-300 mb-2">Conquistas</p>
+        <h3 class="text-xl font-bold text-white">Avanços</h3>
+        <p class="text-sm text-gray-400 mt-2">Usuários com maior progresso.</p>
+      </div>
+     </div>
+     
+     <!-- Leaderboard -->
+     <div class="glass-card rounded-2xl overflow-hidden max-w-3xl mx-auto">
+      <div class="p-4 flex items-center justify-between" style="border-bottom:1px solid rgba(139,92,246,0.1);">
+       <div class="flex gap-2">
+        <button class="px-4 py-1.5 rounded-lg text-xs font-medium tab-active transition-all">Semanal</button>
+        <button class="px-4 py-1.5 rounded-lg text-xs font-medium text-gray-400 transition-all" style="background:rgba(139,92,246,0.05);">Mensal</button>
+        <button class="px-4 py-1.5 rounded-lg text-xs font-medium text-gray-400 transition-all" style="background:rgba(139,92,246,0.05);">Geral</button>
+       </div>
+       <span class="text-xs text-gray-500"><i data-lucide="users" class="w-3 h-3 inline mr-1 align-middle"></i>12.483 competidores</span>
+      </div>
+      
+      <div id="leaderboard" class="p-4 space-y-3">
+        
+        <!-- 1º Lugar -->
+        <div class="flex items-center justify-between rounded-2xl bg-[#10041b] p-4 border border-purple-500/10 hover:border-purple-500/30 transition-all duration-300">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center text-purple-300 font-bold border border-purple-500/20 flex-shrink-0 text-sm">1</div>
+            <img src="https://ui-avatars.com/api/?name=Ana+Rodrigues&background=7c3aed&color=ffffff&rounded=true&size=64" class="w-11 h-11 rounded-full object-cover border-2 border-purple-500/30 p-0.5 flex-shrink-0" alt="Avatar de Ana Rodrigues">
+            <div>
+              <p class="text-white font-semibold flex items-center gap-1.5">Ana Rodrigues</p>
+              <p class="text-xs text-gray-400">Engenharia de Software</p>
+            </div>
+          </div>
+          <span class="text-sm font-bold text-purple-300 bg-purple-500/10 px-3 py-1 rounded-full">8.560 XP</span>
+        </div>
+
+        <!-- 2º Lugar -->
+        <div class="flex items-center justify-between rounded-2xl bg-[#10041b] p-4 border border-purple-500/10 hover:border-purple-500/30 transition-all duration-300">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center text-purple-300 font-bold border border-purple-500/20 flex-shrink-0 text-sm">2</div>
+            <img src="https://ui-avatars.com/api/?name=Lucas+Ferreira&background=6d28d9&color=ffffff&rounded=true&size=64" class="w-11 h-11 rounded-full object-cover border border-purple-500/20 p-0.5 flex-shrink-0" alt="Avatar de Lucas Ferreira">
+            <div>
+              <p class="text-white font-semibold">Lucas Ferreira</p>
+              <p class="text-xs text-gray-400">Engenharia Mecânica</p>
+            </div>
+          </div>
+          <span class="text-sm font-semibold text-purple-300 bg-purple-500/10 px-3 py-1 rounded-full">7.420 XP</span>
+        </div>
+
+        <!-- 3º Lugar -->
+        <div class="flex items-center justify-between rounded-2xl bg-[#10041b] p-4 border border-purple-500/10 hover:border-purple-500/30 transition-all duration-300">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center text-purple-300 font-bold border border-purple-500/20 flex-shrink-0 text-sm">3</div>
+            <img src="https://ui-avatars.com/api/?name=Mariana+Silva&background=a78bfa&color=ffffff&rounded=true&size=64" class="w-11 h-11 rounded-full object-cover border border-purple-500/20 p-0.5 flex-shrink-0" alt="Avatar de Mariana Silva">
+            <div>
+              <p class="text-white font-semibold">Mariana Silva</p>
+              <p class="text-xs text-gray-400">Engenharia Civil</p>
+            </div>
+          </div>
+          <span class="text-sm font-semibold text-purple-300 bg-purple-500/10 px-3 py-1 rounded-full">6.890 XP</span>
+        </div>
+
+        <!-- 4º Lugar -->
+        <div class="flex items-center justify-between rounded-2xl bg-[#10041b] p-4 border border-transparent hover:border-purple-500/20 transition-all duration-300">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center text-purple-300 font-medium flex-shrink-0 text-sm">4</div>
+            <img src="https://ui-avatars.com/api/?name=Rafael+Costa&background=c084fc&color=ffffff&rounded=true&size=64" class="w-10 h-10 rounded-full object-cover border border-purple-500/20 flex-shrink-0" alt="Avatar de Rafael Costa">
+            <div>
+              <p class="text-white font-semibold">Rafael Costa</p>
+              <p class="text-xs text-gray-400">Engenharia Elétrica</p>
+            </div>
+          </div>
+          <span class="text-sm font-semibold text-purple-300 px-3 py-1">6.420 XP</span>
+        </div>
+
+        <!-- 5º Lugar -->
+        <div class="flex items-center justify-between rounded-2xl bg-[#10041b] p-4 border border-transparent hover:border-purple-500/20 transition-all duration-300">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center text-purple-300 font-medium flex-shrink-0 text-sm">5</div>
+            <img src="https://ui-avatars.com/api/?name=Gabriel+Mendes&background=7c3aed&color=ffffff&rounded=true&size=64" class="w-10 h-10 rounded-full object-cover border border-purple-500/20 flex-shrink-0" alt="Avatar de Gabriel Mendes">
+            <div>
+              <p class="text-white font-semibold">Gabriel Mendes</p>
+              <p class="text-xs text-gray-400">Engenharia de Materiais</p>
+            </div>
+          </div>
+          <span class="text-sm font-semibold text-purple-300 px-3 py-1">6.100 XP</span>
+        </div>
+
+        <!-- 6º Lugar -->
+        <div class="flex items-center justify-between rounded-2xl bg-[#10041b] p-4 border border-transparent hover:border-purple-500/20 transition-all duration-300">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center text-purple-300 font-medium flex-shrink-0 text-sm">6</div>
+            <img src="https://ui-avatars.com/api/?name=Carla+Ribeiro&background=6d28d9&color=ffffff&rounded=true&size=64" class="w-10 h-10 rounded-full object-cover border border-purple-500/20 flex-shrink-0" alt="Avatar de Carla Ribeiro">
+            <div>
+              <p class="text-white font-semibold">Carla Ribeiro</p>
+              <p class="text-xs text-gray-400">Engenharia de Telecomunicações</p>
+            </div>
+          </div>
+          <span class="text-sm font-semibold text-purple-300 px-3 py-1">5.760 XP</span>
+        </div>
+
+        <!-- 7º Lugar -->
+        <div class="flex items-center justify-between rounded-2xl bg-[#10041b] p-4 border border-transparent hover:border-purple-500/20 transition-all duration-300">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center text-purple-300 font-medium flex-shrink-0 text-sm">7</div>
+            <img src="https://ui-avatars.com/api/?name=Lucas+Mendes&background=a78bfa&color=ffffff&rounded=true&size=64" class="w-10 h-10 rounded-full object-cover border border-purple-500/20 flex-shrink-0" alt="Avatar de Lucas Mendes">
+            <div>
+              <p class="text-white font-semibold">Lucas Mendes</p>
+              <p class="text-xs text-gray-400">Engenharia Química</p>
+            </div>
+          </div>
+          <span class="text-sm font-semibold text-purple-300 px-3 py-1">5.430 XP</span>
+        </div>
+
+        <!-- 8º Lugar -->
+        <div class="flex items-center justify-between rounded-2xl bg-[#10041b] p-4 border border-transparent hover:border-purple-500/20 transition-all duration-300">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center text-purple-300 font-medium flex-shrink-0 text-sm">8</div>
+            <img src="https://ui-avatars.com/api/?name=Juliana+Ferreira&background=c084fc&color=ffffff&rounded=true&size=64" class="w-10 h-10 rounded-full object-cover border border-purple-500/20 flex-shrink-0" alt="Avatar de Juliana Ferreira">
+            <div>
+              <p class="text-white font-semibold">Juliana Ferreira</p>
+              <p class="text-xs text-gray-400">Engenharia Ambiental</p>
+            </div>
+          </div>
+          <span class="text-sm font-semibold text-purple-300 px-3 py-1">5.120 XP</span>
+        </div>
+
+      </div>
+     </div>
+    </div>
+   </section>
+
+   <!-- FOOTER -->
+   <footer style="border-top:1px solid rgba(139,92,246,0.1);background:rgba(10,4,18,0.9);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+      <div>
+       <div class="flex items-center gap-2 mb-4">
+        <span id="footer-brand" class="font-bold gradient-text">EngAcademy</span>
+       </div>
+       <p class="text-xs text-gray-500 leading-relaxed">A plataforma mais completa para estudantes e professores de engenharia.</p>
+      </div>
+      <div>
+       <h4 class="text-sm font-semibold text-white mb-3">Plataforma</h4>
+       <ul class="space-y-2 text-xs text-gray-500">
+        <li><a href="/sobre-nos/" class="hover:text-white transition">Sobre Nós</a></li>
+        <li><a href="/trabalhe-conosco/" class="hover:text-white transition">Trabalhe Conosco</a></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="text-sm font-semibold text-white mb-3">Contato</h4>
+       <ul class="space-y-2 text-xs text-gray-500">
+        <li class="flex items-center gap-2"><i data-lucide="mail" style="width:12px;height:12px;color:#7c3aed;"></i> contato@EngAcademy.com</li>
+        <li class="flex items-center gap-2"><i data-lucide="phone" style="width:12px;height:12px;color:#7c3aed;"></i> (92) 9999-0000</li>
+       </ul>
+      </div>
+     </div>
+     <div class="pt-6 text-center text-xs text-gray-600" style="border-top:1px solid rgba(139,92,246,0.08);">
+      © 2026 EngAcademy. Todos os direitos reservados.
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+    lucide.createIcons();
+  </script>
+ {% include 'academy/user_menu_scripts.html' %}
+ </body>
+</html>

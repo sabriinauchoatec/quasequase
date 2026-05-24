@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ curso.get_nome_display }} - EngAcademy</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>body { background: #0a0412; color: #e8e0f0; font-family: 'Outfit', sans-serif; margin: 0; }</style>
+</head>
+<body>
+  <div class="min-h-screen px-4 py-10 sm:px-6 lg:px-8">
+    <div class="max-w-5xl mx-auto">
+      <a href="{% url 'index' %}" class="text-sm text-purple-300 hover:text-white transition">&larr; Voltar para os cursos</a>
+      <div class="glass-card rounded-3xl border border-purple-700/20 bg-[#120727]/80 p-8 mt-8 shadow-xl">
+        {% if messages %}
+          <div class="space-y-3 mb-6">
+            {% for message in messages %}
+              <div class="rounded-2xl px-4 py-3 text-sm" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.25); color: #a7f3d0;">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
+          <div class="flex-1">
+            <div class="inline-flex items-center gap-2 rounded-full border border-purple-600/20 bg-purple-600/10 px-4 py-2 text-xs text-purple-200 uppercase tracking-[0.2em]">
+              <i data-lucide="play-circle" class="w-4 h-4"></i>
+              Curso protegido por login
+            </div>
+            <h1 class="mt-6 text-4xl font-bold text-white">{{ curso.get_nome_display }}</h1>
+            <p class="mt-4 text-gray-300 leading-relaxed">{{ curso.descricao }}</p>
+            <div class="mt-6 flex flex-wrap gap-3 text-sm text-gray-400">
+              <span class="rounded-full border border-purple-500/20 px-3 py-2">{{ curso.quantidade_aulas }} aulas</span>
+              {% if curso.video_url %}
+                <span class="rounded-full border border-purple-500/20 px-3 py-2">Vídeo disponível</span>
+              {% else %}
+                <span class="rounded-full border border-red-500/20 px-3 py-2 text-red-200">Sem vídeo configurado</span>
+              {% endif %}
+            </div>
+            <div class="mt-8 flex flex-col sm:flex-row gap-3">
+              <a href="{% url 'enroll_course' curso.id %}" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#6d28d9] px-6 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Inscrever-se</a>
+              <a href="{% url 'index' %}" class="inline-flex items-center justify-center rounded-xl border border-purple-700/30 bg-[#130827]/80 px-6 py-3 text-sm font-semibold text-purple-200 hover:text-white transition">Voltar à lista</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-10">
+          {% if video_info %}
+            <div class="relative overflow-hidden rounded-3xl border border-purple-500/20 bg-black shadow-2xl">
+              <iframe id="video-iframe" src="{{ video_info.embed_url }}" class="aspect-video w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+            </div>
+            <div id="video-fallback" class="mt-4 rounded-xl border border-purple-600/10 bg-[#0f0720] p-4 text-center text-gray-300 hidden">
+              <p class="mb-2">O player não conseguiu carregar. Você pode abrir o vídeo no YouTube:</p>
+              <a id="video-fallback-link" href="{{ video_info.watch_url }}" target="_blank" class="inline-flex items-center gap-2 rounded-lg bg-purple-700/80 px-4 py-2 text-sm font-semibold text-white">Abrir no YouTube</a>
+            </div>
+          {% else %}
+            <div class="rounded-3xl border border-dashed border-purple-500/20 bg-[#120727]/80 p-12 text-center">
+              <i data-lucide="video-off" class="w-12 h-12 text-purple-800 mx-auto mb-4"></i>
+              <p class="text-gray-400">Este curso ainda não possui uma videoaula configurada.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      lucide.createIcons();
+      const iframe = document.getElementById('video-iframe');
+      if (!iframe) {
+        const fb = document.getElementById('video-fallback');
+        if (fb) fb.classList.remove('hidden');
+        return;
+      }
+      let loaded = false;
+      iframe.addEventListener('load', function() {
+        loaded = true;
+        const fb = document.getElementById('video-fallback');
+        if (fb) fb.classList.add('hidden');
+      });
+      setTimeout(function() {
+        if (!loaded) {
+          const fb = document.getElementById('video-fallback');
+          if (fb) fb.classList.remove('hidden');
+        }
+      }, 5000);
+    });
+  </script>
+</body>
+</html>

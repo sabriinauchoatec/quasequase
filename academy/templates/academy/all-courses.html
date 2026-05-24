@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EngAcademy - Todas as Aulas</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            outfit: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    * { box-sizing: border-box; }
+
+    .app-scroll { height: 100%; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
+
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    @keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px rgba(139,92,246,0.3)} 50%{box-shadow:0 0 40px rgba(139,92,246,0.6)} }
+    @keyframes slide-up { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes slide-right { from{opacity:0;transform:translateX(-40px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes count-up { from{opacity:0;transform:scale(0.5)} to{opacity:1;transform:scale(1)} }
+    @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+    @keyframes rotate-slow { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes bar-fill { from{width:0} to{width:var(--bar-width)} }
+    @keyframes badge-pop { 0%{transform:scale(0) rotate(-15deg)} 60%{transform:scale(1.2) rotate(5deg)} 100%{transform:scale(1) rotate(0deg)} }
+    @keyframes orbit { from{transform:rotate(0deg) translateX(120px) rotate(0deg)} to{transform:rotate(360deg) translateX(120px) rotate(-360deg)} }
+
+    .anim-float { animation: float 4s ease-in-out infinite; }
+    .anim-glow { animation: pulse-glow 3s ease-in-out infinite; }
+    .anim-slide-up { animation: slide-up 0.7s ease-out both; }
+    .anim-slide-right { animation: slide-right 0.6s ease-out both; }
+    .anim-count { animation: count-up 0.5s ease-out both; }
+    .anim-shimmer { background: linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.1) 50%, transparent 100%); background-size: 200% 100%; animation: shimmer 3s linear infinite; }
+    .anim-rotate { animation: rotate-slow 20s linear infinite; }
+    .anim-bar { animation: bar-fill 1.5s ease-out both; }
+    .anim-badge { animation: badge-pop 0.6s ease-out both; }
+    .anim-orbit { animation: orbit 15s linear infinite; }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+    .delay-6 { animation-delay: 0.6s; }
+    .delay-7 { animation-delay: 0.7s; }
+    .delay-8 { animation-delay: 0.8s; }
+
+    /* GLASS-CARD COM IMAGENS DE FUNDO OTIMIZADAS */
+    .glass-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(15, 7, 28, 0.88); 
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1;
+    }
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(to bottom, rgba(15, 7, 28, 0.45), rgba(15, 7, 28, 0.9)), 
+        var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      opacity: 0.38; 
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      z-index: -1;
+    }
+    .glass-card:hover {
+      border-color: rgba(139, 92, 246, 0.5);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(139, 92, 246, 0.25);
+    }
+    .glass-card:hover::before {
+      opacity: 0.6; 
+      transform: scale(1.05);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #a78bfa, #7c3aed, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px;
+      background: linear-gradient(90deg, #7c3aed, #a78bfa);
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    .rank-badge {
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    }
+
+    .progress-track { background: rgba(139, 92, 246, 0.1); border-radius: 999px; overflow: hidden; }
+
+    .tab-active {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: white;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+    }
+
+    .course-icon {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(124, 58, 237, 0.1));
+      border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+
+    .hero-grid {
+      background-image:
+        linear-gradient(rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; pointer-events: none;
+    }
+
+    .lesson-row { transition: all 0.3s ease; }
+    .lesson-row:hover { background: rgba(139, 92, 246, 0.05); padding-left: 8px; }
+
+    .stat-number { font-variant-numeric: tabular-nums; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0412; }
+    ::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a78bfa; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; z-index: 100;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+    .modal-content {
+      background: linear-gradient(135deg, #0f0720, #1a0d2e);
+      border: 1px solid rgba(139,92,246,0.3); border-radius: 16px;
+      max-width: 600px; width: 90%; max-height: 80%; overflow-y: auto; padding: 32px;
+      transform: scale(0.9); transition: transform 0.3s ease;
+    }
+    .modal-overlay.active .modal-content { transform: scale(1); }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white;
+      padding: 12px 20px; border-radius: 10px; font-family: 'Outfit', sans-serif;
+      animation: slide-right 0.4s ease-out; box-shadow: 0 8px 25px rgba(124,58,237,0.4);
+    }
+  </style>
+ </head>
+ <body class="h-full" style="margin:0; background:#0a0412; color:#e8e0f0; font-family:'Outfit',sans-serif;">
+  <div id="toast-container" class="toast-container"></div>
+  <div id="modal-overlay" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+   <div class="modal-content" id="modal-content"></div>
+  </div>
+  <div id="app-wrapper">
+   <!-- LOGIN BANNER -->
+   <div id="login-banner" class="sticky top-0 z-50" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);padding:14px 16px;text-align:center;border-bottom:2px solid #a78bfa;box-shadow:0 4px 12px rgba(124,58,237,0.3);">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+     <div class="flex-1 min-w-0"></div>
+     <button onclick="document.getElementById('login-banner').style.display='none'" class="p-1 hover:bg-white/20 rounded transition flex-shrink-0"> <i data-lucide="x" style="width:16px;height:16px;color:white;"></i> </button>
+    </div>
+   </div>
+
+   <!-- ORBS -->
+   <div class="orb" style="width:400px;height:400px;background:#7c3aed;top:-100px;left:-100px;"></div>
+   <div class="orb" style="width:300px;height:300px;background:#a78bfa;bottom:20%;right:-80px;"></div>
+   <div class="orb" style="width:250px;height:250px;background:#6d28d9;top:50%;left:30%;"></div>
+   
+   <!-- NAVBAR -->
+   <nav class="fixed top-0 left-0 w-full z-[100]" style="background: #0a0412; border-bottom: 3px solid rgba(139,92,246,0.15);">
+     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center">
+       <span id="nav-brand" class="text-2xl font-bold gradient-text" style="letter-spacing: -0.5px;">EngAcademy</span>
+      </div>
+      <div class="hidden md:flex items-center gap-6">
+       <a href="/" class="nav-link text-sm text-gray-300 hover:text-white transition">Início</a> 
+       <a href="/aulas/" class="nav-link text-sm text-gray-300 hover:text-white transition">Aulas em Destaque</a> 
+       <a href="/cursos/" class="nav-link text-sm text-gray-300 hover:text-white transition">Todas as Aulas</a> 
+       <a href="/ranking/" class="nav-link text-sm text-gray-300 hover:text-white transition">Ranking</a> 
+       <a href="/professores/" class="nav-link text-sm text-gray-300 hover:text-white transition">Professores</a> 
+       <a href="/calculadora/" class="nav-link text-sm text-gray-300 hover:text-white transition">Calculadora</a> 
+       <a href="/cronometro/" class="nav-link text-sm text-gray-300 hover:text-white transition">Cronômetro</a>
+      </div>
+      <div class="flex items-center gap-3">
+       <button id="user-btn" onclick="toggleUserMenu()" class="hidden sm:flex items-center justify-center px-3 py-1.5 rounded-lg text-sm" style="border:1px solid rgba(139,92,246,0.3);color:#c4b5fd;min-width:130px;" onmouseenter="this.style.background='rgba(139,92,246,0.1)'" onmouseleave="this.style.background='transparent'">
+         {% if user.is_authenticated %}
+           <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|default:user.username|urlencode }}&background=7c3aed&color=ffffff&rounded=true&size=64" class="w-8 h-8 rounded-full object-cover mr-2" alt="Avatar de {{ user.get_full_name|default:user.username }}">
+           <span id="user-btn-text">{{ user.get_full_name|default:user.username }}</span>
+         {% else %}
+           <span id="user-btn-text">Conectar</span>
+         {% endif %}
+       </button>
+       <button class="md:hidden p-2" onclick="toggleMobile()" id="mobile-toggle"> <i data-lucide="menu" style="width:20px;height:20px;color:#c4b5fd;"></i> </button>
+      </div>
+      <div id="user-dropdown" class="hidden absolute top-16 right-4 rounded-xl shadow-lg z-50" style="background:linear-gradient(135deg,#0f0720,#1a0d2e);border:1px solid rgba(139,92,246,0.3);min-width:280px;">
+       <div id="user-menu-content"></div>
+       <div class="h-20"></div>
+      </div>
+      <div id="mobile-menu" class="hidden md:hidden px-4 pb-4">
+       <div class="flex flex-col gap-2 pt-2" style="border-top:1px solid rgba(139,92,246,0.1);">
+        <a href="/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Início</a> 
+        <a href="/aulas/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Aulas em Destaque</a> 
+        <a href="/cursos/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Todas as Aulas</a> 
+        <a href="/ranking/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Ranking</a> 
+        <a href="/professores/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Professores</a> 
+        <a href="/calculadora/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Calculadora</a> 
+        <a href="/cronometro Holiday/" class="text-sm text-gray-300 py-2" onclick="toggleMobile()">Cronômetro</a>
+       </div>
+      </div>
+     </div>
+   </nav>
+
+   <!-- ALL COURSES PAGE SECTION -->
+   <section id="all-courses" class="relative py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+     <div class="text-center mb-12">
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-medium mb-4" style="background:rgba(139,92,246,0.15);color:#c4b5fd;">Catálogo Completo</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white mb-3">Todas as <span class="gradient-text">Aulas</span></h2>
+      <p class="text-gray-400 max-w-2xl mx-auto text-sm">Explore a biblioteca completa de aulas com módulos por área, trilhas de estudo e visão geral de habilidades.</p>
+     </div>
+
+     <div class="grid gap-6 lg:grid-cols-[1fr] mb-10">
+       <div class="flex flex-wrap gap-2" id="course-filters">
+        <button class="rounded-full border border-purple-500/20 px-4 py-2 text-xs text-gray-300 bg-[#0f0720]/70 hover:bg-[#1d0c36] transition">Todos</button>
+        <button class="rounded-full border border-purple-500/20 px-4 py-2 text-xs text-gray-300 bg-[#0f0720]/70 hover:bg-[#1d0c36] transition">Software</button>
+        <button class="rounded-full border border-purple-500/20 px-4 py-2 text-xs text-gray-300 bg-[#0f0720]/70 hover:bg-[#1d0c36] transition">Mecânica</button>
+        <button class="rounded-full border border-purple-500/20 px-4 py-2 text-xs text-gray-300 bg-[#0f0720]/70 hover:bg-[#1d0c36] transition">Elétrica</button>
+        <button class="rounded-full border border-purple-500/20 px-4 py-2 text-xs text-gray-300 bg-[#0f0720]/70 hover:bg-[#1d0c36] transition">Dados</button>
+       </div>
+     </div>
+
+     <!-- GRID DE PRODUTOS COMPLETO -->
+     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="all-courses-grid">
+        
+        <!-- Módulo 1 -->
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://blog.gokursos.com/wp-content/uploads/2023/05/programming-background-with-person-working-with-codes-computer-1200x800.jpg');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="code" class="w-4 h-4"></i> Software</span>
+            <span class="text-xs text-gray-400">Módulo 1</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Fundamentos de Programação</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Entenda lógica, estruturas de dados e padrões que tornam seu código mais limpo e eficiente.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Introdução ao Python e variáveis</li>
+            <li>• Aula 2: Controle de fluxo e funções</li>
+            <li>• Aula 3: Estruturas de dados básicas</li>
+          </ul>
+          <div class="flex flex-wrap gap-3 mt-auto">
+            <a href="/aulas/modulo/programacao-python/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Iniciante</span>
+          </div>
+        </article>
+
+        <!-- Módulo 2 (Mecânica dos Sólidos) -->
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://www.unisuam.edu.br/wp-content/uploads/2024/04/projeto-engenharia-mecanica.jpg');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="hard-drive" class="w-4 h-4"></i> Mecânica</span>
+            <span class="text-xs text-gray-400">Módulo 2</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Mecânica dos Sólidos</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Aprenda a calcular tensões e deformações em materiais e componentes reais.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Tensão e deformação</li>
+            <li>• Aula 2: Diagramas de corpo livre</li>
+            <li>• Aula 3: Materiais e resistência</li>
+          </ul>
+          <div class="flex flex-wrap gap-3">
+            <a href="/aulas/modulo/mecanica-dos-solidos/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Intermediário</span>
+          </div>
+        </article>
+
+        <!-- Módulo 3 (Circuitos Elétricos) -->
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://produza.ind.br/wp-content/uploads/2019/01/como-criar-um-circuito-el%C3%A9trico-simples.jpg');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="zap" class="w-4 h-4"></i> Elétrica</span>
+            <span class="text-xs text-gray-400">Módulo 3</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Circuitos Elétricos</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Conheça resistores, capacitores, leis de Kirchhoff e análise de circuitos.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Corrente e tensão</li>
+            <li>• Aula 2: Circuito série e paralelo</li>
+            <li>• Aula 3: Análise nodal e malha</li>
+          </ul>
+          <div class="flex flex-wrap gap-3">
+            <a href="/aulas/modulo/circuitos-eletricos/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Intermediário</span>
+          </div>
+        </article>
+
+        <!-- Módulo 4 -->
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://ctcinfra.com.br/wp-content/uploads/2023/11/obras-de-infraestrutura.jpg');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="building" class="w-4 h-4"></i> Civil</span>
+            <span class="text-xs text-gray-400">Módulo 4</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Projetos de Infraestrutura</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Desenvolva projetos pensados para cidades, rodovias e grandes obras.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Planejamento de obras</li>
+            <li>• Aula 2: Gerenciamento de projetos</li>
+            <li>• Aula 3: Sustentabilidade e normas</li>
+          </ul>
+          <div class="flex flex-wrap gap-3">
+            <a href="/aulas/modulo/projetos-de-infraestrutura/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Intermediário</span>
+          </div>
+        </article>
+
+        <!-- Módulo 5 -->
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://wordpress-cms-gc-prod-assets.quero.space/uploads/2018/01/img1qui-1.jpg');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="flask-conical" class="w-4 h-4"></i> Química</span>
+            <span class="text-xs text-gray-400">Módulo 5</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Processos Químicos</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Aprenda a projetar, analisar e controlar processos químicos industriais.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Reatores químicos</li>
+            <li>• Aula 2: Separações e destilações</li>
+            <li>• Aula 3: Balances de massa e energia</li>
+          </ul>
+          <div class="flex flex-wrap gap-3">
+            <a href="/aulas/modulo/processos-quimicos/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Avançado</span>
+          </div>
+        </article>
+
+        <!-- Módulo 6 (Sistemas Digitais) - IMAGEM CORRIGIDA -->
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://victorvision.com.br/wp-content/uploads/2023/11/eletronica-digital.jpg');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="cpu" class="w-4 h-4"></i> Computação</span>
+            <span class="text-xs text-gray-400">Módulo 6</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Sistemas Digitais</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Domine lógica digital e arquitetura de processadores com aplicações de engenharia.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Portas lógicas</li>
+            <li>• Aula 2: Arquitetura de CPUs</li>
+            <li>• Aula 3: Memória e interfaces</li>
+          </ul>
+          <div class="flex flex-wrap gap-3">
+            <a href="/aulas/modulo/redes-digitais/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Intermediário</span>
+          </div>
+        </article>
+
+        <!-- Módulo 7 -->
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://blog.ethti.com.br/wp-content/uploads/2018/07/217699-veja-5-otimas-dicas-para-otimizar-a-virtualizacao-de-servidores.jpg');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="folder-plus" class="w-4 h-4"></i> Dados</span>
+            <span class="text-xs text-gray-400">Módulo 7</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Arquitetura de Dados</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Organize pipelines e sistemas de dados para gerar informações confiáveis em engenharia.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Modelagem de dados</li>
+            <li>• Aula 2: Armazenamento e ETL</li>
+            <li>• Aula 3: Governança e qualidade</li>
+          </ul>
+          <div class="flex flex-wrap gap-3">
+            <a href="/aulas/modulo/arquitetura-de-dados/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Intermediário</span>
+          </div>
+        </article>
+
+        <!-- Módulo 8 -->
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://www.sankhya.com.br/wp-content/uploads/2017/11/distribuicao-e-logistica-1024x538.png');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="truck" class="w-4 h-4"></i> Logística</span>
+            <span class="text-xs text-gray-400">Módulo 8</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Gestão de Operações</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Aprenda a gerenciar operações, estoque e fluxo de produção com mais eficiência.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Cadeia de suprimentos</li>
+            <li>• Aula 2: Planejamento de produção</li>
+            <li>• Aula 3: Indicadores e melhoria contínua</li>
+          </ul>
+          <div class="flex flex-wrap gap-3">
+            <a href="/aulas/modulo/gestao-de-operacoes/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Iniciante</span>
+          </div>
+        </article>
+
+        <!-- Módulo 9 (Engenharia Química) -->
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://portal.pucrs.br/wp-content/uploads/2024/11/Engenharia-Quimica-2-1.jpg');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="flask-conical" class="w-4 h-4"></i> Química</span>
+            <span class="text-xs text-gray-400">Módulo 9</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Engenharia Química</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Conheça processos químicos usados na indústria e como projetar sistemas seguros.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Propriedades de fluidos</li>
+            <li>• Aula 2: Processos de separação</li>
+            <li>• Aula 3: Controle de reações</li>
+          </ul>
+          <div class="flex flex-wrap gap-3">
+            <a href="/aulas/modulo/engenharia-quimica/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Intermediário</span>
+          </div>
+        </article>
+
+        <!-- Módulo 10 -->
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://universidadeniltonlins.com.br/wp-content/uploads/2019/07/Tudo-o-que-voc%C3%AA-precisa-saber-sobre-Engenharia-Ambiental.jpg');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="leaf" class="w-4 h-4"></i> Ambiental</span>
+            <span class="text-xs text-gray-400">Módulo 10</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Engenharia Ambiental</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Estude tratamento de água, resíduos e soluções sustentáveis para projetos de engenharia.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Ciclo da água</li>
+            <li>• Aula 2: Gestão de resíduos</li>
+            <li>• Aula 3: Avaliação de impacto</li>
+          </ul>
+          <div class="flex flex-wrap gap-3">
+            <a href="/aulas/modulo/engenharia-ambiental/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Intermediário</span>
+          </div>
+        </article>
+
+        <!-- Módulo 11 -->
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://uniateneu.edu.br/wp-content/uploads/2021/09/servicos-1007-projeto-de-estrutura-de-concreto-armado.jpg');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="home" class="w-4 h-4"></i> Estruturas</span>
+            <span class="text-xs text-gray-400">Módulo 11</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Análise Estrutural</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Aprofunde-se nos conceitos de estabilidade, cargas e dimensionamento de estruturas.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Cargas estáticas e variáveis</li>
+            <li>• Aula 2: Análise de vigas e treliças</li>
+            <li>• Aula 3: Dimensionamento de elementos</li>
+          </ul>
+          <div class="flex flex-wrap gap-3">
+            <a href="/aulas/modulo/analise-estrutural/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Intermediário</span>
+          </div>
+        </article>
+
+        <!-- Módulo 12 -->
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://grams.ind.br/wp-content/uploads/2025/12/Motion-Control%E2%80%8B-em-Curitiba.webp');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="cpu" class="w-4 h-4"></i> Automação</span>
+            <span class="text-xs text-gray-400">Módulo 12</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Controle de Processos</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Entenda instrumentos, malhas de controle e lógica para sistemas industriais automatizados.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Instrumentação e sensores</li>
+            <li>• Aula 2: PID e malhas de controle</li>
+            <li>• Aula 3: Sistemas SCADA</li>
+          </ul>
+          <div class="flex flex-wrap gap-3">
+            <a href="/aulas/modulo/controle-de-processos/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Intermediário</span>
+          </div>
+        </article>
+
+       
+        <article class="glass-card rounded-3xl p-6" style="--bg-image: url('https://blog.klabin.com.br/documents/55324/0/GettyImages-1032683612_Easy-Resize.com.jpg/b1be1c2a-97c5-1fee-a5cc-87a61bd2cdaf?t=1714073436749');">
+          <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-purple-300"><i data-lucide="sun" class="w-4 h-4"></i> Energia</span>
+            <span class="text-xs text-gray-400">Módulo 13</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-3">Energias Renováveis</h3>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5">Compreenda matrizes eólicas, solares e o futuro da distribuição de energia limpa.</p>
+          <ul class="space-y-3 text-sm text-gray-300 mb-6">
+            <li>• Aula 1: Introdução à energia fotovoltaica</li>
+            <li>• Aula 2: Sistemas eólicos terrestres</li>
+            <li>• Aula 3: Integração com redes inteligentes</li>
+          </ul>
+          <div class="flex flex-wrap gap-3">
+            <a href="/aulas/modulo/energias-renovaveis/" class="inline-flex items-center justify-center rounded-3xl bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:opacity-90 transition">Abrir Módulo</a>
+            <span class="rounded-full border border-purple-500/20 px-3 py-2 text-xs text-gray-400">Avançado</span>
+          </div>
+        </article>
+
+     </div>
+    </div>
+   </section>
+  </div>
+ </body>
+</html>
